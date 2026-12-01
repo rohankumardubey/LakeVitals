@@ -1,7 +1,13 @@
 # Architecture direction
 
-Status: proposed structure for the POC. Only `src/main.rs` and CLI integration
-tests exist today. The modules below should be introduced as behavior arrives.
+Status: the CLI entry point and `src/model/` contracts are implemented, with
+integration tests. Source readers, rules, configuration and renderers remain
+planned. Introduce those modules as behavior arrives.
+
+The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
+apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
+and split components by responsibility as the project grows. Prefer focused,
+testable extension points over speculative frameworks.
 
 ## Data flow
 
@@ -34,12 +40,13 @@ Assessment ── findings + coverage + partial failures + versions
 | Checks | Pure evaluation of evidence against policies | Network access, mutation or HTML |
 | Report | Rendering the same assessment into JSON and HTML | Recomputing health findings |
 
-Likely future modules within the initial package: `model`, `sources`, `checks`,
-`report`, and `config`. Avoid empty abstractions before implementation needs them.
+The library exposes `model`. Future modules within the initial package may include
+`sources`, `checks`, `report`, and `config`. Avoid empty abstractions before
+implementation needs them.
 
 ## Contract requirements for Phase 1
 
-Design the actual types as the first implementation task. Preserve these meanings:
+The current types implement the following internal contract meanings:
 
 - Snapshot identity: table identity/location as appropriate, format, version or
   equivalent consistent source reference, collection time and adapter version.
@@ -52,11 +59,42 @@ Design the actual types as the first implementation task. Preserve these meaning
   threshold/policy, qualified impact, action and limitations.
 - Assessment outcome: passed, finding, not assessed, partial or error, with a
   reason. Severity and assessment completeness are separate dimensions.
-- Report envelope: schema version, tool version, policy identity, scan time,
-  tables requested/assessed, findings and explicit per-table/check coverage.
+- Assessment envelope: internal model version, tool version, policy identity,
+  evaluation time and individual table/check results. The future serialized report
+  will add a wire schema version and derived requested/assessed table counts.
 
 Do not freeze a public JSON schema before validating these contracts on fixtures.
 Once released, version schema changes and reject incompatible comparisons.
+
+## Implemented model
+
+- `Metadata<T>` carries a complete value, a partial value with a reason, or an
+  unavailable reason: not collected, missing, unsupported or inaccessible.
+  `complete_value()` never returns partial data; `collected_value()` explicitly
+  exposes the collected subset. Complete collections can be empty.
+- `NormalizedSnapshot` has internal model version 1, source/table/revision and
+  adapter identity, caller-supplied collection time and `TableMetadata`.
+  Nested schemas retain nullability. File metadata uses bytes and distinguishes
+  physical record statistics from live logical row counts.
+- Partition values distinguish a known SQL null from an absent key. The current
+  partition-column model covers identity partitions for the local Delta POC;
+  transformed partition specifications are deferred to a compatible extension.
+- `CheckAssessment` constructors validate declared evidence. `completed()` requires
+  nonempty, entirely complete evidence and derives passed/findings from the finding
+  list. `partial()` requires a reason and collected evidence, and can retain
+  findings. Not-assessed and error outcomes never carry a fabricated pass.
+- `Finding` carries severity, observation, thresholds, likely impact, action and
+  limitations. Rule/version/policy and evidence come from its enclosing check;
+  table/revision identity comes from its enclosing `TableAssessment`.
+- `ScanAssessment` records tool/model versions and caller-supplied assessment
+  time separately from metadata collection time. It preserves table failures.
+  Empty scans and tables with no checks do not imply healthy results.
+
+The model validates structural evidence completeness, not rule correctness or
+source consistency. Adapters must actually load a consistent snapshot; rules
+must declare their full evidence requirements and interpret units correctly.
+There are no source reads, rule evaluations, serialization, or automatic clocks
+in the model. See [the contract decision](decisions/0002-internal-assessment-contracts.md).
 
 ## Delta reader boundary
 

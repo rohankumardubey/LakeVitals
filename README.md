@@ -15,10 +15,11 @@ Table metadata → health checks → prioritized findings → HTML + JSON report
 
 ## Current status
 
-**Foundation stage — no live table scanning yet.** The CLI supports help and
-version output. This repository includes the product roadmap, architecture,
-contributor and AI guidance, CLI smoke tests, and a GitHub Actions workflow.
-The POC and MVP capabilities below are planned, not implemented.
+**Metadata contracts implemented. No live table scanning yet.** The CLI supports
+help and version output. The library now defines versioned metadata, evidence,
+findings, assessment coverage and source errors, with focused contract tests.
+Source readers, diagnostic rules and reports remain planned. This repository
+also includes the roadmap, architecture, AI guidance and GitHub Actions workflow.
 
 Working name: **LakeVitals**. Original project name: LakehouseHealth.
 The name has not been checked for trademark or package-registry availability.
@@ -61,7 +62,7 @@ cargo run -- --version
 
 For the existing local checkout, open the renamed `LakeVitals` folder and run
 the same Cargo commands. The toolchain file requests rustfmt and Clippy.
-There are no third-party Rust dependencies at the foundation stage.
+There are no third-party Rust dependencies at this stage.
 
 **`scan` is not implemented.** Unknown commands exit with code 2; they never
 pretend that an assessment succeeded.
@@ -79,7 +80,7 @@ cargo test --all-targets --locked
 Milestones are ordered by dependency rather than promised dates. Only checked
 items are delivered. Pick one unchecked task for each focused contribution.
 
-### Phase 0 — foundation
+### Phase 0: foundation
 
 - [x] Name and initialize the Rust/Git repository.
 - [x] Add an honest CLI entry point and smoke tests.
@@ -90,10 +91,10 @@ items are delivered. Pick one unchecked task for each focused contribution.
 Exit criterion: a colleague can clone the project, run checks, and identify
 the next task without needing the original conversation.
 
-### Phase 1 — metadata contract and local Delta reader
+### Phase 1: metadata contract and local Delta reader
 
-- [ ] Define a versioned normalized snapshot and capability/coverage model.
-- [ ] Define finding, evidence, assessment-status and scan-error types.
+- [x] Define a versioned normalized snapshot and capability/coverage model.
+- [x] Define finding, evidence, assessment-status and scan-error types.
 - [ ] Select and record a maintained Delta Rust reader after compatibility evaluation.
 - [ ] Load a consistent active snapshot from an explicit local table path.
 - [ ] Collect schema, partitions, active file sizes and available commit metadata.
@@ -104,7 +105,7 @@ the next task without needing the original conversation.
 Exit criterion: inventory matches fixture expectations, including checkpoints
 and removed files; unsupported features produce explicit diagnostics.
 
-### Phase 2 — health checks
+### Phase 2: health checks
 
 - [ ] Add configurable small-file count/byte ratios and size distributions.
 - [ ] Add update-recency checks using an expected cadence and injected scan time.
@@ -115,7 +116,7 @@ and removed files; unsupported features produce explicit diagnostics.
 Exit criterion: each finding is reproducible from its evidence; missing evidence
 is shown as not assessed or partial rather than passed.
 
-### Phase 3 — usable POC
+### Phase 3: usable POC
 
 - [ ] Add a `scan` command and a documented configuration format.
 - [ ] Produce versioned JSON and self-contained HTML from the same assessment.
@@ -127,7 +128,7 @@ is shown as not assessed or partial rather than passed.
 Exit criterion: assess a small local collection containing healthy and problematic
 tables; another engineer can trace every finding to evidence and an action.
 
-### Phase 4 — MVP
+### Phase 4: MVP
 
 - [ ] Save scan history and compare only compatible versions and policies.
 - [ ] Detect schema changes and format-specific maintenance risks.
@@ -140,7 +141,7 @@ tables; another engineer can trace every finding to evidence and an action.
 Exit criterion: users can repeat an assessment in one documented environment,
 interpret changes, and distinguish healthy results from incomplete scans.
 
-### Later — guided by usage
+### Later: guided by usage
 
 Iceberg, additional cloud/catalog adapters, event-time freshness, query-history
 evidence, scheduled execution, and a thin UI can follow validated demand.
@@ -162,6 +163,14 @@ Add dependencies when a milestone needs them. Evaluate Delta readers against
 protocol features and checkpoint handling before choosing one. Keep source
 adapters separate from rule logic so platform independence can grow incrementally.
 See [architecture](docs/architecture.md) and [initial decision](docs/decisions/0001-metadata-first-cli.md).
+
+The implemented contracts live in `src/model/`: normalized snapshots preserve
+schema, active file metadata, partition values, revision identity and timestamp
+provenance. `Metadata<T>` explicitly separates complete, partial and unavailable
+values. Validated check constructors prevent empty or incomplete declared
+evidence from producing a completed pass. Rules must still declare all required
+evidence and correctly interpret it. The model version is internal; a public
+JSON schema has not been frozen. See the [contract decision](docs/decisions/0002-internal-assessment-contracts.md).
 
 ## What findings must mean
 
@@ -186,11 +195,15 @@ Tools that discover `.agents/skills` can load them directly. For other assistant
 provide the relevant `SKILL.md` as context. Claude and GitHub Copilot have small
 entry-point files that refer back to the shared guidance.
 
-Suggested first task:
+Suggested next task:
 
 > Read AGENTS.md and use the lakevitals-build skill. Implement only Phase 1's
-> normalized snapshot and finding contracts. Include capability and missing-data
-> handling, focused tests, and update the roadmap to reflect actual completion.
+> reader selection task: evaluate a maintained Delta Rust reader against the
+> current metadata contracts, checkpoint/removal semantics and supported protocol
+> features. Record the compatibility decision before implementing the adapter.
+
+Work on a local `feat/<issue>` branch. Leave changes uncommitted for manual review,
+commit and push; never push directly to `main`. See AGENTS.md for this workflow.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and PR conventions.
 

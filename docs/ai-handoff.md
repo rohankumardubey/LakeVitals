@@ -14,14 +14,21 @@ instruction source. The user subsequently authorized the repository setup.
 
 ## Current continuation point
 
-Implemented: CLI help/version, invalid-command handling, CLI tests, CI definition,
-roadmap, architecture guidance and project skills.
+Implemented: CLI help/version, invalid-command handling, versioned internal
+metadata/assessment contracts in `src/model/`, CLI and contract integration tests,
+CI definition, roadmap, architecture guidance and project skills.
 
-Not implemented: source readers, metadata contracts, health rules, scan commands,
+Not implemented: source readers, health rules, scan commands,
 configuration, report generation, cloud access or a UI.
 
-**Next task:** Phase 1's normalized snapshot and finding contracts, including
-capability coverage and unavailable evidence. Do not start by building a frontend.
+**Next task:** Phase 1's Delta reader selection and compatibility decision. Evaluate
+maintained Rust readers against the current contracts, checkpoint/removal handling
+and supported protocol features before adding a dependency or adapter.
+
+**Git workflow:** create or use a local `feat/<issue>` branch before editing.
+Never edit directly on or push directly to `main`. Leave changes uncommitted for
+the user to review, commit and push manually. Do not push any branch, open a PR
+or merge unless explicitly requested later. This applies to future AI sessions.
 
 ## Read and use
 
@@ -41,11 +48,11 @@ may differ in automatic discovery.
 For implementation:
 
 > Read AGENTS.md, README.md, docs/architecture.md and the lakevitals-build skill.
-> Inspect the current code. Implement the next incomplete Phase 1 contract task
-> only, with missing-evidence semantics and focused tests. Run required checks
-> and update the roadmap for work actually completed.
+> Inspect the current code and work on a local feat/<issue> branch. Evaluate a
+> maintained Delta Rust reader for the next Phase 1 task and record the
+> compatibility decision. Leave all changes local and uncommitted for review.
 
-For a diagnostic rule, after contracts exist:
+For a diagnostic rule, after its source evidence is available:
 
 > Use the lakevitals-health-check skill to design and implement the small-file
 > rule over the current normalized model. Keep thresholds configurable and
