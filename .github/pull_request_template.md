@@ -1,6 +1,7 @@
 ## Problem and resulting behavior
 
-Describe the user-visible outcome and related roadmap item or issue.
+Describe the user-visible outcome and related task ID from `docs/ROADMAP.txt`
+or GitHub issue.
 
 ## Validation
 

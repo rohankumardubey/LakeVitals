@@ -21,9 +21,9 @@ CI definition, roadmap, architecture guidance and project skills.
 Not implemented: source readers, health rules, scan commands,
 configuration, report generation, cloud access or a UI.
 
-**Next task:** Phase 1's Delta reader selection and compatibility decision. Evaluate
-maintained Rust readers against the current contracts, checkpoint/removal handling
-and supported protocol features before adding a dependency or adapter.
+**Plan and continuation point:** read `docs/ROADMAP.txt` for the next task,
+dependencies, completed work and acceptance criteria. Inspect the code before
+assuming its recorded status is current. Do not maintain a second task list here.
 
 **Git workflow:** create or use a local `feat/<issue>` branch before editing.
 Never edit directly on or push directly to `main`. Leave changes uncommitted for
@@ -32,7 +32,7 @@ or merge unless explicitly requested later. This applies to future AI sessions.
 
 ## Read and use
 
-1. Read `AGENTS.md`, `README.md` and `docs/architecture.md`.
+1. Read `AGENTS.md`, `docs/ROADMAP.txt` and `docs/architecture.md`.
 2. Read the applicable `.agents/skills/*/SKILL.md`.
 3. Inspect the actual code and Git status before changing it; this handoff may
    become older than the implementation.
@@ -47,10 +47,10 @@ may differ in automatic discovery.
 
 For implementation:
 
-> Read AGENTS.md, README.md, docs/architecture.md and the lakevitals-build skill.
-> Inspect the current code and work on a local feat/<issue> branch. Evaluate a
-> maintained Delta Rust reader for the next Phase 1 task and record the
-> compatibility decision. Leave all changes local and uncommitted for review.
+> Read AGENTS.md, docs/ROADMAP.txt, docs/architecture.md and the lakevitals-build
+> skill. Inspect the current code and work on a local feat/<issue> branch. Complete
+> the next dependency-ready task from the development plan, validate the result
+> and update its status. Leave all changes local and uncommitted for review.
 
 For a diagnostic rule, after its source evidence is available:
 
@@ -67,5 +67,6 @@ For review:
 
 ## Maintaining this handoff
 
-Update the continuation point when capabilities change. Keep the README as the
-single roadmap; link to it rather than maintaining a second task checklist here.
+Update current-capability context when behavior changes. Keep `docs/ROADMAP.txt`
+as the single development plan. The README remains the public introduction;
+link to the plan rather than copying phase lists or task checkboxes elsewhere.

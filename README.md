@@ -1,73 +1,67 @@
-# LakeVitals
+<p align="center">
+  <picture>
+    <source media="(max-width: 640px)" srcset="docs/assets/lakevitals-banner-compact.svg">
+    <img src="docs/assets/lakevitals-banner.svg" alt="LakeVitals. Lakehouse health, backed by evidence." width="100%">
+  </picture>
+</p>
 
-**A health check for your lakehouse.**
+<p align="center">
+  <strong>Rust 2024</strong> &nbsp;·&nbsp; Development preview &nbsp;·&nbsp;
+  <a href="https://github.com/rohankumardubey/LakeVitals/actions/workflows/ci.yml">CI</a>
+</p>
 
-LakeVitals is a Rust project for assessing lakehouse table health and producing
-evidence-backed recommendations. The goal is to help an engineer answer:
+<p align="center">
+  <a href="#getting-started">Get started</a> &nbsp;·&nbsp;
+  <a href="docs/architecture.md">Architecture</a> &nbsp;·&nbsp;
+  <a href="CONTRIBUTING.md">Contribute</a>
+</p>
 
-> Which tables need attention, why, and what should I do next?
+## Overview
 
-The product is a lightweight, read-only assessment tool. Its planned workflow is:
+LakeVitals is a Rust toolkit for assessing lakehouse table health. It is being built
+to turn table metadata into clear diagnostics and practical recommendations,
+with enough evidence to explain every finding.
 
-```text
-Table metadata → health checks → prioritized findings → HTML + JSON report
-```
+The goal is simple: help data engineers decide which tables need attention,
+understand why, and choose a sensible next action.
 
-## Current status
+**Development preview.** The CLI entry point and internal assessment contracts
+are implemented. Table scanning, diagnostic rules and report generation are not
+yet available. There is no supported release or published package today.
 
-**Metadata contracts implemented. No live table scanning yet.** The CLI supports
-help and version output. The library now defines versioned metadata, evidence,
-findings, assessment coverage and source errors, with focused contract tests.
-Source readers, diagnostic rules and reports remain planned. This repository
-also includes the roadmap, architecture, AI guidance and GitHub Actions workflow.
+## Design principles
 
-Working name: **LakeVitals**. Original project name: LakehouseHealth.
-The name has not been checked for trademark or package-registry availability.
+**Evidence before conclusions.** Findings carry measured values, policy context
+and limitations. Missing metadata stays distinct from a healthy result.
 
-## Product scope
+**Read-only assessment.** The planned scanner will inspect table metadata and
+recommend actions. Compaction, cleanup and other table mutations stay outside
+the assessment workflow.
 
-Start with **local Delta Lake tables**, then extend through source adapters.
-This gives us a practical POC without requiring a Databricks workspace or cloud
-credentials. Databricks, cloud storage, and Iceberg are extension candidates;
-they are not supported by this initial scaffold.
+**A portable core.** Source adapters, domain contracts, diagnostic rules and
+renderers have separate responsibilities. Local Delta Lake tables are the first
+integration target; additional environments will follow validated source support.
 
-| Assessment | Planned result | Phase |
-| --- | --- | --- |
-| Inventory | Format, schema, partition columns, active file count and bytes | POC |
-| Small files | File-size distribution and configurable compaction candidates | POC |
-| Update recency | Last commit compared with an explicitly configured cadence | POC |
-| Partition layout | Tiny partitions, excessive counts and uneven file/byte distribution | POC |
-| Recommendations | Severity, measured evidence, likely impact and a suggested action | POC |
-| Reports | Portable HTML and versioned JSON, including assessment coverage | POC |
-| Schema changes | Added, removed and changed columns between comparable scans | MVP |
-| Maintenance | Format-aware metadata/history growth and retention checks | MVP |
-| Comparisons | New, resolved and worsening findings between runs | MVP |
-| Policies | Table-specific expectations, thresholds and exclusions | MVP |
-| Source usability | Discovery, filters, capability checks and access diagnostics | MVP |
+**Useful, qualified recommendations.** File layout can suggest performance risks.
+Commit recency can reveal an overdue update. Neither proves query latency or
+event-time freshness without the corresponding evidence.
 
-No automatic compaction, vacuum, deletion, or other source mutations are in
-the initial scope. Full lineage, governance, streaming monitoring, a hosted UI,
-AI-generated diagnosis, and exact cost-saving claims are deferred.
+## Getting started
 
-## Quick start
-
-Install the stable Rust toolchain using [rustup](https://rustup.rs/), then:
+Install the stable Rust toolchain with [rustup](https://rustup.rs/), then run:
 
 ```sh
 git clone https://github.com/rohankumardubey/LakeVitals.git
 cd LakeVitals
-cargo run -- --help
-cargo run -- --version
+cargo run --locked -- --help
+cargo run --locked -- --version
 ```
 
-For the existing local checkout, open the renamed `LakeVitals` folder and run
-the same Cargo commands. The toolchain file requests rustfmt and Clippy.
-There are no third-party Rust dependencies at this stage.
+These commands exercise the current CLI. A `scan` command is not implemented.
+The repository includes its toolchain configuration and lockfile, and currently
+has no third-party Rust dependencies.
 
-**`scan` is not implemented.** Unknown commands exit with code 2; they never
-pretend that an assessment succeeded.
-
-Run the same Rust checks as CI:
+For local development:
 
 ```sh
 cargo fmt --all -- --check
@@ -75,141 +69,44 @@ cargo clippy --all-targets --locked -- -D warnings
 cargo test --all-targets --locked
 ```
 
-## Roadmap
+## Architecture
 
-Milestones are ordered by dependency rather than promised dates. Only checked
-items are delivered. Pick one unchecked task for each focused contribution.
+The intended assessment flow is:
 
-### Phase 0: foundation
+```mermaid
+flowchart TD
+    A[Source metadata] --> B[Normalized snapshot]
+    B --> C[Diagnostic rules]
+    C --> D[Assessment]
+    D --> E[HTML report]
+    D --> F[JSON output]
+```
 
-- [x] Name and initialize the Rust/Git repository.
-- [x] Add an honest CLI entry point and smoke tests.
-- [x] Document product scope, architecture and contributor workflow.
-- [x] Add reusable project AI skills and a handoff guide.
-- [x] Define CI and GitHub issue/PR templates.
+The implemented [`model`](src/model/mod.rs) library defines snapshot identity,
+nested schemas, active-file metadata, evidence completeness, findings and typed
+source errors. Check constructors reject incomplete declared evidence for a
+completed result. The public report format remains a future contract.
 
-Exit criterion: a colleague can clone the project, run checks, and identify
-the next task without needing the original conversation.
+See the [architecture guide](docs/architecture.md) for component boundaries and
+the [contract decision](docs/decisions/0002-internal-assessment-contracts.md) for
+the reasoning behind the model.
 
-### Phase 1: metadata contract and local Delta reader
+## Contributing
 
-- [x] Define a versioned normalized snapshot and capability/coverage model.
-- [x] Define finding, evidence, assessment-status and scan-error types.
-- [ ] Select and record a maintained Delta Rust reader after compatibility evaluation.
-- [ ] Load a consistent active snapshot from an explicit local table path.
-- [ ] Collect schema, partitions, active file sizes and available commit metadata.
-- [ ] Build synthetic fixtures: healthy, fragmented, empty, missing metadata,
-      checkpoint-based, unsupported feature and unreadable table.
-- [ ] Distinguish access failures, invalid tables and unsupported features.
+Contributions should deliver a focused, verifiable improvement. Source
+compatibility, reproducible diagnostics and understandable failure states take
+priority over adding integrations quickly.
 
-Exit criterion: inventory matches fixture expectations, including checkpoints
-and removed files; unsupported features produce explicit diagnostics.
+Read the [contribution guide](CONTRIBUTING.md) before starting a change. The
+[development plan](docs/ROADMAP.txt) tracks implementation work and acceptance
+criteria. AI-assisted contributions also follow [AGENTS.md](AGENTS.md) and the
+[agent handoff](docs/ai-handoff.md).
 
-### Phase 2: health checks
+Use [issues](https://github.com/rohankumardubey/LakeVitals/issues) for reproducible
+bugs and focused proposals. Include a small synthetic example when reporting
+incorrect behavior, and keep private metadata out of attachments.
 
-- [ ] Add configurable small-file count/byte ratios and size distributions.
-- [ ] Add update-recency checks using an expected cadence and injected scan time.
-- [ ] Add partition file/byte distribution and tiny-partition checks.
-- [ ] Attach rule IDs, severity, thresholds, evidence and qualified actions.
-- [ ] Test boundaries, empty tables, unavailable metadata and healthy controls.
+## License
 
-Exit criterion: each finding is reproducible from its evidence; missing evidence
-is shown as not assessed or partial rather than passed.
-
-### Phase 3: usable POC
-
-- [ ] Add a `scan` command and a documented configuration format.
-- [ ] Produce versioned JSON and self-contained HTML from the same assessment.
-- [ ] Display tables assessed, checks skipped, errors and findings by priority.
-- [ ] Escape source-derived content in HTML and redact secrets from diagnostics.
-- [ ] Document report paths, exit codes and a repeatable synthetic-data demo.
-- [ ] Validate an end-to-end report against independently known fixture results.
-
-Exit criterion: assess a small local collection containing healthy and problematic
-tables; another engineer can trace every finding to evidence and an action.
-
-### Phase 4: MVP
-
-- [ ] Save scan history and compare only compatible versions and policies.
-- [ ] Detect schema changes and format-specific maintenance risks.
-- [ ] Add per-table policy overrides, discovery and table filters.
-- [ ] Add one additional source environment based on real user needs.
-- [ ] Handle partial failures, bounded concurrency and large-table metadata limits.
-- [ ] Validate with representative tables and document the support matrix.
-- [ ] Select a license and release/distribution approach before public release.
-
-Exit criterion: users can repeat an assessment in one documented environment,
-interpret changes, and distinguish healthy results from incomplete scans.
-
-### Later: guided by usage
-
-Iceberg, additional cloud/catalog adapters, event-time freshness, query-history
-evidence, scheduled execution, and a thin UI can follow validated demand.
-
-## Technical direction
-
-| Area | Decision |
-| --- | --- |
-| Implementation | Rust 2024 edition, stable toolchain, Cargo |
-| Initial interface | CLI; defer a web service |
-| First source | Local Delta Lake tables, metadata reads only |
-| Assessment | Deterministic rules over a normalized snapshot |
-| Output | Planned self-contained HTML and versioned JSON |
-| Configuration | Planned file-based policies; format selected in Phase 3 |
-| Persistence | Planned local report/scan files; no database required for POC |
-| CI | GitHub Actions: formatting, Clippy and tests |
-
-Add dependencies when a milestone needs them. Evaluate Delta readers against
-protocol features and checkpoint handling before choosing one. Keep source
-adapters separate from rule logic so platform independence can grow incrementally.
-See [architecture](docs/architecture.md) and [initial decision](docs/decisions/0001-metadata-first-cli.md).
-
-The implemented contracts live in `src/model/`: normalized snapshots preserve
-schema, active file metadata, partition values, revision identity and timestamp
-provenance. `Metadata<T>` explicitly separates complete, partial and unavailable
-values. Validated check constructors prevent empty or incomplete declared
-evidence from producing a completed pass. Rules must still declare all required
-evidence and correctly interpret it. The model version is internal; a public
-JSON schema has not been frozen. See the [contract decision](docs/decisions/0002-internal-assessment-contracts.md).
-
-## What findings must mean
-
-- Commit recency is not event-time freshness or proof that a pipeline is healthy.
-- File/partition layout suggests performance risks; it does not prove query slowness.
-- Null counts or row counts are usable only when the source provides suitable,
-  complete statistics. Missing statistics are not zeroes.
-- Report passed, finding, not assessed, partial and error outcomes explicitly.
-- Cleanup suggestions must account for retention and recovery requirements;
-  the application does not execute them.
-- Avoid an aggregate health score until its meaning and coverage are defined.
-
-## Working with a colleague or AI assistant
-
-Start with [AGENTS.md](AGENTS.md), then [the AI handoff](docs/ai-handoff.md).
-The repository includes two portable skills:
-
-- [`lakevitals-build`](.agents/skills/lakevitals-build/SKILL.md): implement a focused roadmap task.
-- [`lakevitals-health-check`](.agents/skills/lakevitals-health-check/SKILL.md): design or review a diagnostic rule.
-
-Tools that discover `.agents/skills` can load them directly. For other assistants,
-provide the relevant `SKILL.md` as context. Claude and GitHub Copilot have small
-entry-point files that refer back to the shared guidance.
-
-Suggested next task:
-
-> Read AGENTS.md and use the lakevitals-build skill. Implement only Phase 1's
-> reader selection task: evaluate a maintained Delta Rust reader against the
-> current metadata contracts, checkpoint/removal semantics and supported protocol
-> features. Record the compatibility decision before implementing the adapter.
-
-Work on a local `feat/<issue>` branch. Leave changes uncommitted for manual review,
-commit and push; never push directly to `main`. See AGENTS.md for this workflow.
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for branch and PR conventions.
-
-## References
-
-- [Delta transaction protocol](https://github.com/delta-io/delta/blob/master/PROTOCOL.md)
-- [Iceberg Rust](https://rust.iceberg.apache.org/)
-- [Rust edition guide](https://doc.rust-lang.org/edition-guide/editions/creating-a-new-project.html)
-- [Cargo continuous integration](https://doc.rust-lang.org/cargo/guide/continuous-integration.html)
+A distribution license has not yet been selected. Package publication is disabled
+while the project establishes its initial contracts and release policy.
