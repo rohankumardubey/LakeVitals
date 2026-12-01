@@ -1,12 +1,11 @@
 //! Inspect a compatible local Delta table without reading its data files.
 
+mod support;
+
+use lakevitals::sources::delta::LocalDeltaReader;
 use std::env;
 use std::path::Path;
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
-
-use lakevitals::model::UnixMillis;
-use lakevitals::sources::delta::LocalDeltaReader;
 
 fn main() -> ExitCode {
     let args: Vec<_> = env::args_os().skip(1).collect();
@@ -14,14 +13,10 @@ fn main() -> ExitCode {
         eprintln!("Usage: cargo run --example inspect_local -- <local-table-path>");
         return ExitCode::from(2);
     };
-    let now = match SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .ok()
-        .and_then(|duration| i64::try_from(duration.as_millis()).ok())
-    {
-        Some(milliseconds) => UnixMillis(milliseconds),
-        None => {
-            eprintln!("The system clock cannot provide a supported collection timestamp");
+    let now = match support::collection_time() {
+        Ok(time) => time,
+        Err(error) => {
+            eprintln!("{error}");
             return ExitCode::FAILURE;
         }
     };

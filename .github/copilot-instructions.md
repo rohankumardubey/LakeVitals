@@ -5,6 +5,7 @@ Follow the repository's `AGENTS.md`. Read `README.md` for the public overview,
 `docs/architecture.md` for component boundaries.
 Use the relevant `.agents/skills/*/SKILL.md` as task guidance. The CLI supports
 help/version; the library defines metadata/assessment contracts and a bounded
-local Delta metadata reader. Health checks and CLI scanning remain planned.
+local Delta metadata reader. The checks library evaluates explicit small-file
+policies. Recency/partition rules and CLI scanning remain planned.
 Follow AGENTS.md's local feature-branch workflow and leave changes
 uncommitted for the user to commit and push manually.

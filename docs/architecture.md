@@ -1,8 +1,9 @@
 # Architecture direction
 
 Status: the CLI entry point, `src/model/` contracts and local Delta metadata adapter
-are implemented, with integration tests and a runnable inspection example.
-Diagnostic rules, scan orchestration, configuration and renderers remain planned.
+and the first diagnostic rule are implemented, with integration tests and runnable
+inspection/diagnostic examples. Recency/partition rules, scan orchestration,
+configuration and renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -40,8 +41,8 @@ Assessment ── findings + coverage + partial failures + versions
 | Checks | Pure evaluation of evidence against policies | Network access, mutation or HTML |
 | Report | Rendering the same assessment into JSON and HTML | Recomputing health findings |
 
-The library exposes `model` and `sources::delta`. Future modules within the initial
-package may include `checks`, `report`, and `config`. Avoid empty abstractions before
+The library exposes `model`, `sources::delta` and `checks`. Future modules within
+the initial package may include `report` and `config`. Avoid empty abstractions before
 implementation needs them.
 
 ## Contract requirements for Phase 1
@@ -122,6 +123,20 @@ for managed tables without direct storage access. Generic format support alone
 does not imply support for every platform's authentication or table features.
 
 ## Assessment interpretation
+
+The first rule, `checks::small_files`, profiles complete active-file sizes and
+evaluates an explicit policy using count share or byte share. The reusable
+`checks::file_sizes` profiler supplies counts, bytes and nearest-rank percentiles;
+`checks::ratio` compares exact fractions without floating-point rounding.
+Policy validation, evidence construction and outcome evaluation are separate
+modules. Effective policy revisions record all decision settings.
+
+Partial profiles retain measured-subset evidence but cannot produce full-table
+findings or passes. Known-empty inventories pass this specific layout check.
+Zero total bytes leave byte share undefined. Overflow and duplicate paths return
+typed evaluation errors. No source SDK, file I/O or clock access is used by rules.
+See [small-file semantics](decisions/0004-small-file-diagnostics.md) for precise
+threshold, coverage, percentile and error behavior.
 
 Small files and partition imbalance are layout signals, not measured query
 latency. Thresholds depend on workload and should be configurable. Update-recency
