@@ -9,8 +9,11 @@ Use an unchecked roadmap item. Open a feature issue with its milestone,
 acceptance criteria and dependencies if coordination would help. Agree on shared
 contracts before two contributors independently implement adapters and checks.
 
-Suggested branches: `feat/snapshot-contract`, `feat/local-delta-reader`,
-`fix/missing-statistics`, or `docs/usage`.
+Work locally on `feat/<issue>` before editing. Use an issue number or descriptive
+slug, such as `feat/metadata-contracts` or `feat/local-delta-reader`. Never edit
+directly on `main` or push directly to it. AI assistants must leave changes
+uncommitted and must not push, open PRs or merge; the user reviews, commits and
+pushes manually unless they explicitly request a different action later.
 
 ```sh
 git switch -c feat/snapshot-contract
@@ -23,6 +26,20 @@ Keep PRs tied to one observable outcome. Include the problem, resulting behavior
 verification and material limits. Check off roadmap items only when their
 acceptance criteria are met. Record changes to source support, assessment meaning
 or architecture in a short decision document under `docs/decisions/`.
+
+When an AI assistant completes the code changes for a PR, its final response
+must end with a ready-to-paste PR title and description covering the complete
+branch scope, validation and material limitations. The user submits it manually;
+see [the completion handoff instructions](AGENTS.md#completion-handoff-user-preference).
+
+## Code quality
+
+Follow the [code quality and architecture standards](AGENTS.md#code-quality-and-architecture--user-preference).
+Keep components in cohesive modules, reuse domain logic, and keep the CLI thin.
+Apply SOLID, DRY, KISS and YAGNI with idiomatic Rust and justified abstractions.
+Review coupling, public contracts, error handling and extensibility alongside
+correctness. The POC should establish maintainable foundations for a future
+community project.
 
 ## Fixtures and reports
 
