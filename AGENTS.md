@@ -32,6 +32,8 @@ Apply this preference to existing README edits and newly created README files.
 Keep the README focused on the public project introduction, current capabilities,
 usage and contribution entry points. Keep phases, task checklists, sequencing and
 acceptance criteria in `docs/ROADMAP.txt`, the canonical development plan.
+Use the project banner followed by one compact navigation row. Keep language and
+edition labels out of the header; describe development status in the overview.
 
 ## Project context
 
@@ -39,8 +41,9 @@ Build a lightweight lakehouse assessment CLI in Rust. Read README.md for the
 public overview, `docs/ROADMAP.txt` for tasks and `docs/architecture.md` for
 boundaries. The CLI supports help/version. The library provides internal
 metadata/assessment contracts and a bounded local Delta metadata reader, with a
-runnable inspection example. Health checks, CLI scan orchestration and reports
-are planned.
+runnable inspection example. The checks library evaluates explicit small-file
+policies over normalized metadata. Recency/partition rules, CLI scan orchestration
+and reports are planned.
 
 The initial source is local Delta Lake metadata. Future platform support belongs
 behind adapters. Keep rule evaluation independent of storage and cloud SDKs.

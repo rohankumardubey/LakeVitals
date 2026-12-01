@@ -1,19 +1,9 @@
 <p align="center">
-  <picture>
-    <source media="(max-width: 640px)" srcset="docs/assets/lakevitals-banner-compact.svg">
-    <img src="docs/assets/lakevitals-banner.svg" alt="LakeVitals. Lakehouse health, backed by evidence." width="100%">
-  </picture>
+  <img src="docs/assets/lakevitals-hero.png" alt="LakeVitals. Lakehouse health, backed by evidence. Observe. Understand. Improve. A layered teal lakehouse with a diagnostic pulse." width="100%">
 </p>
 
 <p align="center">
-  <strong>Rust 2024</strong> &nbsp;·&nbsp; Development preview &nbsp;·&nbsp;
-  <a href="https://github.com/rohankumardubey/LakeVitals/actions/workflows/ci.yml">CI</a>
-</p>
-
-<p align="center">
-  <a href="#getting-started">Get started</a> &nbsp;·&nbsp;
-  <a href="docs/architecture.md">Architecture</a> &nbsp;·&nbsp;
-  <a href="CONTRIBUTING.md">Contribute</a>
+  <a href="#getting-started">Start</a>&#8239;·&#8239;<a href="docs/architecture.md">Architecture</a>&#8239;·&#8239;<a href="CONTRIBUTING.md">Contribute</a>&#8239;·&#8239;<a href="https://github.com/rohankumardubey/LakeVitals/actions/workflows/ci.yml">CI</a>
 </p>
 
 ## Overview
@@ -26,9 +16,10 @@ The goal is simple: help data engineers decide which tables need attention,
 understand why, and choose a sensible next action.
 
 **Development preview.** The library reads metadata from baseline local Delta
-tables. The CLI provides help and version output, with a runnable inspection
-example. Diagnostic rules and report generation are not yet available. There is
-no supported release or published package today.
+tables and evaluates small-file layout policies. Runnable examples demonstrate
+inspection and diagnostics. The main CLI provides help and version output;
+scan orchestration and report generation remain planned. There is no supported
+release or published package today.
 
 ## Design principles
 
@@ -74,6 +65,19 @@ Parquet tables with reader version 1 and writer version 1 or 2; newer features
 are explicitly rejected. See the [reader decision](docs/decisions/0003-local-delta-kernel-reader.md)
 for the compatibility boundary and validation details.
 
+Evaluate a small-file policy on the same fixture:
+
+```sh
+cargo run --locked --example check_small_files -- tests/fixtures/delta/minimal 1024 1 count 1 2
+```
+
+The arguments specify a cutoff of 1,024 bytes, at least one small file, and a
+minimum count share of 1/2. Use `bytes` instead of `count` to select byte share.
+These are demonstration thresholds, not workload recommendations. The result
+includes exact shares, size percentiles and an evidence-backed finding when the
+policy is met. Incomplete evidence cannot produce a pass or a full-table finding.
+See the [diagnostic semantics](docs/decisions/0004-small-file-diagnostics.md).
+
 For local development:
 
 ```sh
@@ -103,6 +107,10 @@ completed result. The public report format remains a future contract.
 The [`local Delta adapter`](src/sources/delta/mod.rs) uses Delta Kernel for
 consistent snapshot loading and checkpoint replay. It reads table metadata
 without opening data files or modifying the source.
+
+The [`checks`](src/checks/mod.rs) library evaluates normalized metadata independently
+of storage. File-size profiling, exact ratio comparisons, policy validation and
+finding construction have separate responsibilities.
 
 See the [architecture guide](docs/architecture.md) for component boundaries and
 the [contract decision](docs/decisions/0002-internal-assessment-contracts.md) for

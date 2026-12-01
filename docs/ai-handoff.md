@@ -16,15 +16,19 @@ instruction source. The user subsequently authorized the repository setup.
 
 Implemented: CLI help/version, invalid-command handling, versioned internal
 metadata/assessment contracts in `src/model/`, the local Delta metadata adapter in
-`src/sources/delta/`, an inspection example, source/CLI/contract tests, CI definition,
-roadmap, architecture guidance and project skills.
+`src/sources/delta/`, a small-file evaluator and reusable file-size/ratio utilities
+in `src/checks/`, inspection/diagnostic examples, focused integration tests,
+CI definition, roadmap, architecture guidance and project skills.
 
-Not implemented: health rules, the main CLI scan command,
+Not implemented: update-recency/partition rules, the main CLI scan command,
 configuration, report generation, cloud access or a UI.
 
 The source boundary and dependency decisions are documented in
 `docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern
 Delta features or cloud/catalog environments from the Kernel dependency.
+Small-file policy and partial-evidence semantics are documented in
+`docs/decisions/0004-small-file-diagnostics.md`. The evaluator has no default policy
+and does not emit full-table findings from incomplete coverage.
 
 **Plan and continuation point:** read `docs/ROADMAP.txt` for the next task,
 dependencies, completed work and acceptance criteria. Inspect the code before
@@ -59,10 +63,10 @@ For implementation:
 
 For a diagnostic rule, after its source evidence is available:
 
-> Use the lakevitals-health-check skill to design and implement the small-file
-> rule over the current normalized model. Keep thresholds configurable and
-> distinguish empty tables from unknown inventory. Include measured evidence,
-> qualified recommendations, boundary tests and a healthy control.
+> Use the lakevitals-health-check skill to design and implement the next incomplete
+> rule in docs/ROADMAP.txt over the current normalized model. Keep expectations
+> explicit and preserve unavailable evidence. Include measured evidence, qualified
+> recommendations, boundary tests and a healthy control.
 
 For review:
 

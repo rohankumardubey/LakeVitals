@@ -1,0 +1,25 @@
+LakeVitals README hero
+Generation method: built-in image_gen tool, followed by a built-in text edit.
+Asset: lakevitals-hero.png
+
+Base generation prompt:
+Use case: ads-marketing / logo-brand
+Asset type: finished GitHub README hero banner for LakeVitals, a read-only lakehouse health diagnostics project.
+Primary request: create a distinctive, memorable editorial technology identity, with beautiful restrained 3D illustration and exceptionally clear typography. Make a fully finished wide banner, approximately 1536 by 512 pixels (3:1).
+Scene/backdrop: warm ivory studio canvas, generous clean negative space. Charcoal typography. The existing identity uses teal and blue, with a layered lakehouse / pulse motif.
+Subject: on the right, a sculptural cutaway lakehouse made of stacked precision-cut translucent teal and slate-blue strata. The top plane has the quiet contour ripples of a lake and an elegant pulse-shaped inlay. A few tiny amber fragments along one layer suggest diagnostic attention. It should feel like a crafted technical object with soft physical shadows and subtle texture, not a floating dashboard.
+Composition: large confident LakeVitals wordmark on the left, around 45 percent of canvas width. Sculpture occupies the right side with a strong silhouette. All content stays inside generous safe margins. Name and tagline are each a SINGLE line, large and legible when scaled down. Compact banner height, no wasted vertical padding.
+Style: sophisticated editorial brand artwork for a serious infrastructure project, precise geometric construction, tactile materials, understated art direction. A striking balance between typography and a single compelling illustration.
+Text, verbatim: "LakeVitals" as the main large bold dark sans-serif wordmark; "Know your lakehouse." as the smaller single-line tagline directly below. Spell LakeVitals exactly L-a-k-e-V-i-t-a-l-s.
+Constraints: only those two text elements. No extra labels, badges, language/version references, UI, logos from other organizations, Apache feathers, watermarks, binary code, generic network nodes, neon glow, glass cards, or fake reports. No em dashes. Flat rectangular composition with no external browser frame. The illustration must not overlap the text.
+
+Final text-edit prompt:
+Use case: text-localization / precise text edit
+Input image: the attached local LakeVitals banner is the edit target.
+Change only the supporting typography in the left half. Preserve the LakeVitals main wordmark exactly, the entire teal and slate-blue layered lakehouse illustration on the right, the pulse inlay, amber details, warm ivory background, camera, textures, lighting, framing and wide 3:1 composition.
+Replace the existing supporting sentence "Know your lakehouse." with this exact single-line tagline:
+"Lakehouse health, backed by evidence."
+Below it add this exact single-line uppercase signature:
+"OBSERVE. UNDERSTAND. IMPROVE."
+Use refined, readable dark-charcoal typography. The tagline should be smaller and lighter than the main wordmark, sized to fit on ONE line within the left copy area. The signature should be a little smaller than the tagline, with tasteful tracking and generous vertical separation. Make both lines legible at normal README desktop width, with balanced spacing and safe margins. Do not overlap any illustration or wrap either line.
+The final banner contains exactly three text elements: "LakeVitals", "Lakehouse health, backed by evidence.", and "OBSERVE. UNDERSTAND. IMPROVE." Preserve spelling, capitalization and periods exactly. Remove "Know your lakehouse." entirely. Do not add any other text, badges, language/version information, logos or watermarks.
