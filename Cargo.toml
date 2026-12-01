@@ -1,0 +1,8 @@
+[package]
+name = "lakevitals"
+version = "0.1.0"
+edition = "2024"
+description = "Metadata-first lakehouse health assessments and actionable recommendations"
+publish = false
+
+[dependencies]
