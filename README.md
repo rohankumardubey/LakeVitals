@@ -25,9 +25,10 @@ with enough evidence to explain every finding.
 The goal is simple: help data engineers decide which tables need attention,
 understand why, and choose a sensible next action.
 
-**Development preview.** The CLI entry point and internal assessment contracts
-are implemented. Table scanning, diagnostic rules and report generation are not
-yet available. There is no supported release or published package today.
+**Development preview.** The library reads metadata from baseline local Delta
+tables. The CLI provides help and version output, with a runnable inspection
+example. Diagnostic rules and report generation are not yet available. There is
+no supported release or published package today.
 
 ## Design principles
 
@@ -39,8 +40,8 @@ recommend actions. Compaction, cleanup and other table mutations stay outside
 the assessment workflow.
 
 **A portable core.** Source adapters, domain contracts, diagnostic rules and
-renderers have separate responsibilities. Local Delta Lake tables are the first
-integration target; additional environments will follow validated source support.
+renderers have separate responsibilities. The first adapter reads local Delta Lake
+metadata; additional environments will follow validated source support.
 
 **Useful, qualified recommendations.** File layout can suggest performance risks.
 Commit recency can reveal an overdue update. Neither proves query latency or
@@ -58,8 +59,20 @@ cargo run --locked -- --version
 ```
 
 These commands exercise the current CLI. A `scan` command is not implemented.
-The repository includes its toolchain configuration and lockfile, and currently
-has no third-party Rust dependencies.
+The repository includes its toolchain configuration and lockfile.
+
+Inspect the included synthetic Delta metadata:
+
+```sh
+cargo run --locked --example inspect_local -- tests/fixtures/delta/minimal
+```
+
+The example reports snapshot version, schema-field count and active-file count.
+Its fixture deliberately has no data files. To inspect your own compatible table,
+replace the fixture path with a local table directory. The adapter supports
+Parquet tables with reader version 1 and writer version 1 or 2; newer features
+are explicitly rejected. See the [reader decision](docs/decisions/0003-local-delta-kernel-reader.md)
+for the compatibility boundary and validation details.
 
 For local development:
 
@@ -86,6 +99,10 @@ The implemented [`model`](src/model/mod.rs) library defines snapshot identity,
 nested schemas, active-file metadata, evidence completeness, findings and typed
 source errors. Check constructors reject incomplete declared evidence for a
 completed result. The public report format remains a future contract.
+
+The [`local Delta adapter`](src/sources/delta/mod.rs) uses Delta Kernel for
+consistent snapshot loading and checkpoint replay. It reads table metadata
+without opening data files or modifying the source.
 
 See the [architecture guide](docs/architecture.md) for component boundaries and
 the [contract decision](docs/decisions/0002-internal-assessment-contracts.md) for

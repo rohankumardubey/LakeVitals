@@ -9,7 +9,8 @@ Options:
   -h, --help       Show this help
   -V, --version    Show the package version
 
-Status: project foundation only. Table scanning and reports are planned.
+Status: local Delta metadata is available through the inspect_local example.
+CLI scanning, health checks and reports are planned.
 See docs/ROADMAP.txt for the development plan.";
 
 fn main() -> ExitCode {

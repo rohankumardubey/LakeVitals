@@ -1,0 +1,5 @@
+{"protocol":{"minReaderVersion":1,"minWriterVersion":2}}
+{"metaData":{"id":"lakevitals-synthetic-demo","format":{"provider":"parquet","options":{}},"schemaString":"{\"type\":\"struct\",\"fields\":[{\"name\":\"id\",\"type\":\"long\",\"nullable\":false,\"metadata\":{}},{\"name\":\"region\",\"type\":\"string\",\"nullable\":true,\"metadata\":{}}]}","partitionColumns":["region"],"configuration":{},"createdTime":100}}
+{"add":{"path":"region=IN/retained.parquet","partitionValues":{"region":"IN"},"size":1048576,"modificationTime":100,"dataChange":true,"stats":"{\"numRecords\":1000}"}}
+{"add":{"path":"region=IN/removed.parquet","partitionValues":{"region":"IN"},"size":1024,"modificationTime":100,"dataChange":true}}
+{"commitInfo":{"timestamp":100}}

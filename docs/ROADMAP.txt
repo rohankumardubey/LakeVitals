@@ -24,15 +24,20 @@ Agent workflow
 Current state
 -------------
 Implemented: CLI help/version and invalid-command handling; internal model version
-1 for metadata, evidence, findings, assessment coverage and source errors; CLI and
-contract tests; CI definition; architecture and contributor guidance.
+1 for metadata, evidence, findings, assessment coverage and source errors; a local
+Delta Kernel adapter and runnable metadata inspection example; source/CLI/contract
+tests; CI definition; architecture and contributor guidance.
 
-Not implemented: source readers, live table scans, diagnostic evaluation,
+Not implemented: the main CLI scan command, diagnostic evaluation,
 configuration, report generation, scan history, cloud integrations or a UI.
 
-Next task: P1.3. Evaluate a maintained Rust Delta reader and record its actual
-compatibility before adding an adapter dependency. Include checkpoint/removal
-handling, supported reader features, local access and mapping into the model.
+Next task: P2.1. Implement configurable small-file count/byte ratios and size
+distributions over normalized snapshots. Keep the evaluator independent of source
+SDKs, use exact units/threshold semantics and preserve missing/partial evidence.
+
+Source boundary: local Parquet Delta tables, reader version 1 and writer version
+1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
+features are rejected. See docs/decisions/0003-local-delta-kernel-reader.md.
 
 PHASE 0: FOUNDATION
 -------------------
@@ -53,13 +58,13 @@ Dependency: Phase 0.
 
 [x] P1.1 Define a versioned normalized snapshot and capability/coverage model.
 [x] P1.2 Define finding, evidence, assessment-status and scan-error types.
-[ ] P1.3 Select and record a maintained Delta Rust reader after compatibility
+[x] P1.3 Select and record a maintained Delta Rust reader after compatibility
          evaluation. Do not infer platform support from format support.
-[ ] P1.4 Load a consistent active snapshot from an explicit local table path.
-[ ] P1.5 Collect schema, partitions, active file sizes and available commit metadata.
-[ ] P1.6 Build synthetic source fixtures: healthy, fragmented, empty, missing
+[x] P1.4 Load a consistent active snapshot from an explicit local table path.
+[x] P1.5 Collect schema, partitions, active file sizes and available commit metadata.
+[x] P1.6 Build synthetic source fixtures: healthy, fragmented, empty, missing
          metadata, checkpoint-based, unsupported feature and unreadable table.
-[ ] P1.7 Distinguish access failures, invalid tables and unsupported features in
+[x] P1.7 Distinguish access failures, invalid tables and unsupported features in
          the adapter. Defining error types alone does not complete this task.
 
 Exit criterion: inventory matches independently known fixture results, including
