@@ -42,10 +42,11 @@ Build a lightweight lakehouse assessment CLI in Rust. Read README.md for the
 public overview, `docs/ROADMAP.txt` for tasks and `docs/architecture.md` for
 boundaries. The CLI supports help/version. The library provides internal
 metadata/assessment contracts and a bounded local Delta metadata reader, with a
-runnable inspection example. The checks library evaluates explicit small-file
-and update-recency policies over normalized metadata. Recency uses explicit
-cadence and caller-supplied assessment time. Partition rules, CLI scan
-orchestration and reports are planned.
+runnable inspection example. The checks library evaluates explicit small-file,
+update-recency and partition-layout policies over normalized metadata. Recency
+uses explicit cadence and caller-supplied assessment time. Partition rules
+preserve incomplete coverage and distinguish layout signals from workload skew.
+CLI scan orchestration and reports are planned.
 
 The initial source is local Delta Lake metadata. Future platform support belongs
 behind adapters. Keep rule evaluation independent of storage and cloud SDKs.
