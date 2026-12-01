@@ -16,11 +16,11 @@ instruction source. The user subsequently authorized the repository setup.
 
 Implemented: CLI help/version, invalid-command handling, versioned internal
 metadata/assessment contracts in `src/model/`, the local Delta metadata adapter in
-`src/sources/delta/`, a small-file evaluator and reusable file-size/ratio utilities
-in `src/checks/`, inspection/diagnostic examples, focused integration tests,
-CI definition, roadmap, architecture guidance and project skills.
+`src/sources/delta/`, small-file and update-recency evaluators with reusable
+file-size/ratio utilities in `src/checks/`, inspection/diagnostic examples, focused
+integration tests, CI definition, roadmap, architecture guidance and project skills.
 
-Not implemented: update-recency/partition rules, the main CLI scan command,
+Not implemented: partition rules, the main CLI scan command,
 configuration, report generation, cloud access or a UI.
 
 The source boundary and dependency decisions are documented in
@@ -29,6 +29,11 @@ Delta features or cloud/catalog environments from the Kernel dependency.
 Small-file policy and partial-evidence semantics are documented in
 `docs/decisions/0004-small-file-diagnostics.md`. The evaluator has no default policy
 and does not emit full-table findings from incomplete coverage.
+Update-recency semantics are documented in
+`docs/decisions/0005-update-recency-diagnostics.md`. Its evaluator requires explicit
+cadence and assessment time; future timestamps return a typed error, and
+incomplete timestamps never become healthy results. The `check_recency` example
+demonstrates the local reader feeding this pure rule.
 
 **Plan and continuation point:** read `docs/ROADMAP.txt` for the next task,
 dependencies, completed work and acceptance criteria. Inspect the code before

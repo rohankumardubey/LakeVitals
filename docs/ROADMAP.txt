@@ -26,15 +26,16 @@ Current state
 Implemented: CLI help/version and invalid-command handling; internal model version
 1 for metadata, evidence, findings, assessment coverage and source errors; a local
 Delta Kernel adapter; a pure small-file evaluator with explicit count/byte-share
-policies, file-size distributions and evidence coverage; runnable inspection and
-diagnostic examples; source/check/CLI/contract tests; CI definition and guidance.
+policies, file-size distributions and evidence coverage; a pure update-recency
+evaluator with explicit cadence/grace and injected assessment time; runnable
+inspection and diagnostic examples; source/check/CLI/contract tests; CI guidance.
 
-Not implemented: the main CLI scan command, update-recency and partition checks,
+Not implemented: the main CLI scan command and partition checks,
 configuration, report generation, scan history, cloud integrations or a UI.
 
-Next task: P2.2. Add update-recency checks using an explicitly configured cadence
-and caller-supplied assessment time. Keep commit recency distinct from event-time
-freshness, reject invalid timing policies and preserve unavailable timestamp data.
+Next task: P2.3. Add partition file/byte distributions and tiny-partition checks.
+Use explicit policies, preserve incomplete inventories and partition values, and
+keep layout imbalance distinct from measured workload skew.
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -78,13 +79,13 @@ normalized snapshots while the reader is being validated, without claiming live
 source support.
 
 [x] P2.1 Add configurable small-file count/byte ratios and size distributions.
-[ ] P2.2 Add update-recency checks using an expected cadence and injected scan time.
+[x] P2.2 Add update-recency checks using an expected cadence and injected scan time.
 [ ] P2.3 Add partition file/byte distribution and tiny-partition checks.
 [ ] P2.4 Attach rule IDs, severity, thresholds, evidence and qualified actions to
          evaluated results. Contract definitions alone do not complete this task.
-         Implemented for small files; finish the remaining planned rules.
+         Implemented for small files and update recency; finish partition rules.
 [ ] P2.5 Test boundaries, empty tables, unavailable metadata and healthy controls.
-         Implemented for small files; finish the remaining planned rules.
+         Implemented for small files and update recency; finish partition rules.
 
 Exit criterion: every finding is reproducible from its evidence. Missing evidence
 is shown as not assessed or partial rather than passed.

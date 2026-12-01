@@ -2,4 +2,5 @@
 
 pub mod file_sizes;
 pub mod ratio;
+pub mod recency;
 pub mod small_files;
