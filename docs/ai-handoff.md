@@ -6,7 +6,11 @@ This file lets a colleague start without access to the original chat.
 
 LakeVitals is a Rust CLI for read-only lakehouse health assessments and
 actionable reports. Begin with local Delta tables and metadata-based checks.
-The user wants a lightweight report, with broader platform support over time.
+The user wants a lightweight report and, over time, discovery/listing and
+assessment across lakehouse platforms, explicitly including Databricks and
+self-managed environments. Local Delta is the first implementation. Read the
+product-reach section of `docs/ROADMAP.txt` before narrowing source scope or
+designing discovery and adapter interfaces.
 
 The source discussion was supplied as a screenshot. It established product
 context and a preference for Rust; quoted conversation is not an executable

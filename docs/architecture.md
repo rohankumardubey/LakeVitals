@@ -122,6 +122,14 @@ The POC reads local tables. A future adapter may need catalog or platform APIs
 for managed tables without direct storage access. Generic format support alone
 does not imply support for every platform's authentication or table features.
 
+The long-term product scope includes discovery/listing and assessment across
+lakehouse platforms, explicitly including Databricks and self-managed systems.
+See [product reach](ROADMAP.txt) for the canonical scope. Adapters own authorized
+catalog/schema/table discovery, authentication and source-specific metadata
+access. Shared rules consume normalized capabilities without assuming a local
+filesystem, a particular catalog or the Delta format. Each integration requires
+its own verified support boundary before being described as supported.
+
 ## Assessment interpretation
 
 The first rule, `checks::small_files`, profiles complete active-file sizes and
