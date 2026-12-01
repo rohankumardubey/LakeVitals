@@ -16,9 +16,9 @@ The goal is simple: help data engineers decide which tables need attention,
 understand why, and choose a sensible next action.
 
 **Development preview.** The library reads metadata from baseline local Delta
-tables and evaluates small-file layout policies. Runnable examples demonstrate
-inspection and diagnostics. The main CLI provides help and version output;
-scan orchestration and report generation remain planned. There is no supported
+tables and evaluates small-file layout and update-recency policies. Runnable
+examples demonstrate inspection and diagnostics. The main CLI provides help and
+version output; scan orchestration and report generation remain planned. There is no supported
 release or published package today.
 
 ## Design principles
@@ -78,6 +78,21 @@ includes exact shares, size percentiles and an evidence-backed finding when the
 policy is met. Incomplete evidence cannot produce a pass or a full-table finding.
 See the [diagnostic semantics](docs/decisions/0004-small-file-diagnostics.md).
 
+Evaluate update recency with an explicit cadence, grace and assessment instant:
+
+```sh
+cargo run --locked --example check_recency -- tests/fixtures/delta/minimal 1000 200 5000
+```
+
+All values use milliseconds. The fixture's latest commit is at epoch millisecond
+200, so assessment at 5,000 measures an age of 4,800 and exceeds the 1,200
+millisecond deadline. These synthetic times demonstrate the boundary: equality
+passes, greater age produces a finding. Supply `none` as cadence with zero grace
+for a table without an update expectation; its check is not assessed. Future
+commit timestamps return an error. Missing or partial timestamps cannot produce
+a pass. This measures commit recency, including maintenance commits, rather than
+event-time freshness. See the [recency semantics](docs/decisions/0005-update-recency-diagnostics.md).
+
 For local development:
 
 ```sh
@@ -110,7 +125,8 @@ without opening data files or modifying the source.
 
 The [`checks`](src/checks/mod.rs) library evaluates normalized metadata independently
 of storage. File-size profiling, exact ratio comparisons, policy validation and
-finding construction have separate responsibilities.
+finding construction have separate responsibilities. Recency evaluation accepts
+its assessment time from the caller and reads no clock.
 
 See the [architecture guide](docs/architecture.md) for component boundaries and
 the [contract decision](docs/decisions/0002-internal-assessment-contracts.md) for

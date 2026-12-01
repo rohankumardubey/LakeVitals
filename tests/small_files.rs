@@ -1,3 +1,6 @@
+#[path = "support/metadata.rs"]
+mod metadata;
+
 #[path = "support/snapshots.rs"]
 mod snapshots;
 

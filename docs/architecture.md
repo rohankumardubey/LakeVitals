@@ -1,8 +1,8 @@
 # Architecture direction
 
-Status: the CLI entry point, `src/model/` contracts and local Delta metadata adapter
-and the first diagnostic rule are implemented, with integration tests and runnable
-inspection/diagnostic examples. Recency/partition rules, scan orchestration,
+Status: the CLI entry point, `src/model/` contracts, local Delta metadata adapter,
+small-file and update-recency rules are implemented, with integration tests and
+runnable inspection/diagnostic examples. Partition rules, scan orchestration,
 configuration and renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
@@ -137,6 +137,15 @@ Zero total bytes leave byte share undefined. Overflow and duplicate paths return
 typed evaluation errors. No source SDK, file I/O or clock access is used by rules.
 See [small-file semantics](decisions/0004-small-file-diagnostics.md) for precise
 threshold, coverage, percentile and error behavior.
+
+`checks::recency` evaluates a complete commit timestamp against an explicit
+expected cadence plus grace and caller-supplied assessment time. Equality passes;
+future complete timestamps return a typed error regardless of overdue grace.
+Partial timestamps retain their provenance without a definitive age or finding.
+Unavailable timestamps and unconfigured cadence remain not assessed. File
+inventory and metadata collection time do not determine this check's result.
+See [recency semantics](decisions/0005-update-recency-diagnostics.md) for precise
+timing, arithmetic and evidence boundaries.
 
 Small files and partition imbalance are layout signals, not measured query
 latency. Thresholds depend on workload and should be configurable. Update-recency

@@ -9,8 +9,9 @@ Options:
   -h, --help       Show this help
   -V, --version    Show the package version
 
-Status: local Delta metadata and small-file diagnostics are available through
-the inspect_local and check_small_files examples. CLI scanning and reports are planned.
+Status: local Delta metadata, small-file and update-recency diagnostics are available
+through the inspect_local, check_small_files and check_recency examples.
+CLI scanning and reports are planned.
 See docs/ROADMAP.txt for the development plan.";
 
 fn main() -> ExitCode {
