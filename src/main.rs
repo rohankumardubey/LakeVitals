@@ -10,7 +10,7 @@ Options:
   -V, --version    Show the package version
 
 Status: project foundation only. Table scanning and reports are planned.
-See README.md for the POC and MVP roadmap.";
+See docs/ROADMAP.txt for the development plan.";
 
 fn main() -> ExitCode {
     let args: Vec<_> = env::args_os().skip(1).collect();

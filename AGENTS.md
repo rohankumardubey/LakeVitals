@@ -29,13 +29,16 @@ pushing or creating a PR.
 Do not use em dashes (Unicode U+2014) in any README file, including emphasized
 text and headings. Use clear sentences, commas, parentheses or colons instead.
 Apply this preference to existing README edits and newly created README files.
+Keep the README focused on the public project introduction, current capabilities,
+usage and contribution entry points. Keep phases, task checklists, sequencing and
+acceptance criteria in `docs/ROADMAP.txt`, the canonical development plan.
 
 ## Project context
 
 Build a lightweight lakehouse assessment CLI in Rust. Read README.md for the
-current roadmap and docs/architecture.md for boundaries. This repository starts
-with help/version and internal metadata/assessment contracts; scanning and
-reports are planned.
+public overview, `docs/ROADMAP.txt` for tasks and `docs/architecture.md` for
+boundaries. The CLI supports help/version, and the library provides internal
+metadata/assessment contracts. Scanning and reports are planned.
 
 The initial source is local Delta Lake metadata. Future platform support belongs
 behind adapters. Keep rule evaluation independent of storage and cloud SDKs.
@@ -105,8 +108,8 @@ cargo test --all-targets --locked
 
 Keep Cargo.lock committed for this CLI. Add meaningful tests for rule boundaries,
 snapshot correctness and unsupported/missing metadata as those features arrive.
-Report failures and checks that could not run. Update capability claims and
-roadmap checkboxes only when behavior is implemented and verified.
+Report failures and checks that could not run. Update README capability claims
+and task status in `docs/ROADMAP.txt` only when behavior is implemented and verified.
 
 ## Reusable skills
 

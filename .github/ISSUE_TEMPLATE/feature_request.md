@@ -10,7 +10,8 @@ What should a user be able to understand or do?
 
 ## Roadmap milestone and scope
 
-Identify the milestone, dependencies and what this task will deliver.
+Identify the task ID from `docs/ROADMAP.txt`, dependencies and what this task
+will deliver.
 
 ## Acceptance criteria
 

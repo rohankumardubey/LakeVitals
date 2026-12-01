@@ -5,15 +5,16 @@ description: Implement a focused LakeVitals roadmap task in Rust, including meta
 
 # Build LakeVitals
 
-Read `AGENTS.md`, the current README roadmap and `docs/architecture.md` from the
-repository root. These files, the current user request and actual code determine
-scope; the original conversation is not required.
+Read `AGENTS.md`, `docs/ROADMAP.txt` and `docs/architecture.md` from the repository
+root. The README is the public introduction, not a task tracker. These files,
+the current user request and actual code determine scope; the original
+conversation is not required.
 
 ## Choose the implementation boundary
 
 Identify the requested milestone item and its observable acceptance criteria.
-Inspect existing types and call sites before introducing new ones. The initial
-repository is a single-package CLI scaffold; do not assume future modules exist.
+Inspect existing types and call sites before introducing new ones. The repository
+uses one Cargo package with a model library; do not assume future modules exist.
 When a task depends on an unfinished contract, implement the necessary contract
 within the authorized scope or explain that dependency concretely.
 
@@ -35,7 +36,8 @@ Validate behavior at its boundary: source fixtures for adapters, evidence and
 missing-data cases for models, exit behavior for CLI work, and agreement between
 assessment and output for renderers. Run the Rust checks in AGENTS.md.
 
-Update README capability claims and milestone checkboxes only for verified work.
+Update README capability claims and task status in `docs/ROADMAP.txt` only for
+verified work. Do not copy phase lists or checklists into the README.
 Update `docs/ai-handoff.md` when the continuation point changes. Report the
 resulting behavior, checks run, material limits and the next dependency without
 claiming unfinished integrations work.

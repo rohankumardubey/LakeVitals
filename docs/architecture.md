@@ -121,6 +121,6 @@ should make raw locations optional or redacted when sharing would expose details
 ## Future decisions
 
 Reader library, configuration format, JSON contract, HTML template engine,
-scan-history format, second adapter and license will be chosen at their roadmap
-milestones, with short decision records. A database and web server are not POC
-dependencies.
+scan-history format, second adapter and license will be chosen at their
+[development-plan](ROADMAP.txt) milestones, with short decision records. A database
+and web server are not POC dependencies.

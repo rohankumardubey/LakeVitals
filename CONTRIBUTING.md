@@ -1,12 +1,13 @@
 # Contributing to LakeVitals
 
-Read [README.md](README.md), [AGENTS.md](AGENTS.md), and
+Read [README.md](README.md), [AGENTS.md](AGENTS.md), the
+[development plan](docs/ROADMAP.txt), and
 [architecture](docs/architecture.md) before choosing a task.
 
 ## Pick a focused task
 
-Use an unchecked roadmap item. Open a feature issue with its milestone,
-acceptance criteria and dependencies if coordination would help. Agree on shared
+Use an incomplete task from `docs/ROADMAP.txt`. Open a feature issue with its task
+ID, acceptance criteria and dependencies if coordination would help. Agree on shared
 contracts before two contributors independently implement adapters and checks.
 
 Work locally on `feat/<issue>` before editing. Use an issue number or descriptive
@@ -23,8 +24,8 @@ cargo test --all-targets --locked
 ```
 
 Keep PRs tied to one observable outcome. Include the problem, resulting behavior,
-verification and material limits. Check off roadmap items only when their
-acceptance criteria are met. Record changes to source support, assessment meaning
+verification and material limits. Check off tasks in `docs/ROADMAP.txt` only when
+their acceptance criteria are met. Record changes to source support, assessment meaning
 or architecture in a short decision document under `docs/decisions/`.
 
 When an AI assistant completes the code changes for a PR, its final response
@@ -59,6 +60,6 @@ tests against the underlying metadata semantics before submitting a PR.
 
 ## Publishing
 
-The project is at foundation stage, with Cargo publication disabled. Licensing,
+The project is in early development, with Cargo publication disabled. Licensing,
 package naming and release distribution remain roadmap decisions before public
 release. Do not claim a supported integration until it has been validated.

@@ -18,7 +18,8 @@ implementation language. A full management platform would exceed the brief.
 - Plan HTML for people and versioned JSON for integration.
 - Add real source support incrementally rather than claiming universal support.
 - Keep the initial setup limited to scaffolding, documentation and validation;
-  implement assessment behavior through the README roadmap.
+  implement assessment behavior through the development roadmap, now maintained
+  in `docs/ROADMAP.txt`.
 
 ## Consequences
 

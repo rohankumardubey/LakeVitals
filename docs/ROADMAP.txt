@@ -1,0 +1,135 @@
+LAKEVITALS DEVELOPMENT PLAN
+==========================
+
+Purpose
+-------
+This is the canonical implementation plan for contributors and AI agents.
+README.md is the public project introduction, not a phase or task tracker.
+Milestones are ordered by dependency, not promised release dates.
+Task IDs below are local planning references, not GitHub issue numbers.
+[x] means implemented and verified. [ ] means incomplete.
+
+Agent workflow
+--------------
+1. Read AGENTS.md for project standards, Git workflow and completion requirements.
+2. Read this file, docs/architecture.md and the relevant .agents/skills skill.
+3. Inspect the actual code and Git status before trusting recorded progress.
+4. Work on a local feat/<issue> branch. Do not edit directly on main.
+5. Implement a focused, dependency-ready task. Preserve source access as read-only.
+6. Validate behavior, update only completed tasks here, and keep public capability
+   claims accurate. Update docs/ai-handoff.md if the continuation point changes.
+7. Leave changes local and uncommitted. The user reviews, commits and pushes.
+8. End the handoff with a ready-to-paste PR title and description. See AGENTS.md.
+
+Current state
+-------------
+Implemented: CLI help/version and invalid-command handling; internal model version
+1 for metadata, evidence, findings, assessment coverage and source errors; CLI and
+contract tests; CI definition; architecture and contributor guidance.
+
+Not implemented: source readers, live table scans, diagnostic evaluation,
+configuration, report generation, scan history, cloud integrations or a UI.
+
+Next task: P1.3. Evaluate a maintained Rust Delta reader and record its actual
+compatibility before adding an adapter dependency. Include checkpoint/removal
+handling, supported reader features, local access and mapping into the model.
+
+PHASE 0: FOUNDATION
+-------------------
+Dependency: none.
+
+[x] P0.1 Name and initialize the Rust/Git repository.
+[x] P0.2 Add an honest CLI entry point and smoke tests.
+[x] P0.3 Document product scope, architecture and contributor workflow.
+[x] P0.4 Add reusable project AI skills and a handoff guide.
+[x] P0.5 Define CI and GitHub issue/PR templates.
+
+Exit criterion: a contributor can clone the project, run checks and identify the
+next task without access to the original conversation.
+
+PHASE 1: METADATA CONTRACT AND LOCAL DELTA READER
+------------------------------------------------
+Dependency: Phase 0.
+
+[x] P1.1 Define a versioned normalized snapshot and capability/coverage model.
+[x] P1.2 Define finding, evidence, assessment-status and scan-error types.
+[ ] P1.3 Select and record a maintained Delta Rust reader after compatibility
+         evaluation. Do not infer platform support from format support.
+[ ] P1.4 Load a consistent active snapshot from an explicit local table path.
+[ ] P1.5 Collect schema, partitions, active file sizes and available commit metadata.
+[ ] P1.6 Build synthetic source fixtures: healthy, fragmented, empty, missing
+         metadata, checkpoint-based, unsupported feature and unreadable table.
+[ ] P1.7 Distinguish access failures, invalid tables and unsupported features in
+         the adapter. Defining error types alone does not complete this task.
+
+Exit criterion: inventory matches independently known fixture results, including
+checkpoints and removed files. Unsupported features produce explicit diagnostics.
+
+PHASE 2: HEALTH CHECKS
+----------------------
+Dependency: Phase 1 metadata evidence. Rules may be developed against synthetic
+normalized snapshots while the reader is being validated, without claiming live
+source support.
+
+[ ] P2.1 Add configurable small-file count/byte ratios and size distributions.
+[ ] P2.2 Add update-recency checks using an expected cadence and injected scan time.
+[ ] P2.3 Add partition file/byte distribution and tiny-partition checks.
+[ ] P2.4 Attach rule IDs, severity, thresholds, evidence and qualified actions to
+         evaluated results. Contract definitions alone do not complete this task.
+[ ] P2.5 Test boundaries, empty tables, unavailable metadata and healthy controls.
+
+Exit criterion: every finding is reproducible from its evidence. Missing evidence
+is shown as not assessed or partial rather than passed.
+
+PHASE 3: USABLE POC
+-------------------
+Dependency: validated source reader and health checks from Phases 1 and 2.
+
+[ ] P3.1 Add a scan command and a documented configuration format.
+[ ] P3.2 Produce versioned JSON and self-contained HTML from the same assessment.
+[ ] P3.3 Display tables assessed, skipped checks, errors and prioritized findings.
+[ ] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics.
+[ ] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo.
+[ ] P3.6 Validate an end-to-end report against independently known fixture results.
+
+Exit criterion: assess a small local collection containing healthy and problematic
+tables. An engineer can trace every finding to its evidence and recommended action.
+
+PHASE 4: MVP
+-------------
+Dependency: a usable, validated POC.
+
+[ ] P4.1 Save scan history and compare only compatible versions and policies.
+[ ] P4.2 Detect schema changes and format-specific maintenance risks.
+[ ] P4.3 Add per-table policy overrides, discovery and table filters.
+[ ] P4.4 Add one additional source environment based on real user needs.
+[ ] P4.5 Handle partial failures, bounded concurrency and large-table metadata limits.
+[ ] P4.6 Validate representative tables and document the source support matrix.
+[ ] P4.7 Select a license and release/distribution approach before public release.
+
+Exit criterion: users can repeat an assessment in one documented environment,
+interpret changes and distinguish healthy results from incomplete scans.
+
+LATER: VALIDATED DEMAND
+-----------------------
+Candidates: Iceberg, additional cloud/catalog adapters, event-time freshness,
+query-history evidence, scheduled execution and a thin UI.
+
+Deferred: automatic remediation, full lineage, governance workflows, streaming
+monitoring, AI-generated diagnosis and exact cost-saving claims.
+
+Technical constraints
+---------------------
+- Rust 2024 edition, stable toolchain and one Cargo package initially.
+- First source: local Delta Lake metadata; no required Databricks workspace.
+- Keep source adapters, normalized evidence, rules and renderers separate.
+- Use deterministic rule evaluation and caller-supplied assessment time.
+- Plan portable HTML and versioned JSON; the wire schema is not frozen.
+- File-based policies and local scan/report files are sufficient for the POC.
+- Choose the configuration format in P3.1. No POC database or web service.
+- Add runtime dependencies when implementation needs justify them.
+- Preserve the interpretation and missing-data rules in AGENTS.md and
+  docs/architecture.md. Do not claim performance, freshness or savings beyond
+  the collected evidence.
+- Keep progress only in this file. Other documents link here instead of copying
+  phase lists, task checkboxes or a second version of the next task.

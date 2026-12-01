@@ -5,8 +5,9 @@ description: Design, implement or review evidence-backed LakeVitals diagnostic r
 
 # Design or review a LakeVitals health check
 
-Read `AGENTS.md`, `docs/architecture.md` and the current model/check code. Apply
-the requested rule to normalized metadata; do not add source reads to rule logic.
+Read `AGENTS.md`, the relevant task in `docs/ROADMAP.txt`, `docs/architecture.md`
+and the current model/check code. Apply the requested rule to normalized metadata;
+do not add source reads to rule logic.
 
 ## Establish the measurement
 
