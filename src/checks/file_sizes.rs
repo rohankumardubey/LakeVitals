@@ -5,6 +5,7 @@ use std::num::NonZeroU64;
 
 use crate::model::{ActiveFile, Metadata};
 
+use super::distribution::summarize;
 use super::ratio::Ratio;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -104,23 +105,15 @@ pub fn profile_file_sizes(
             sizes.push(size);
         }
     }
-    sizes.sort_unstable();
     let measured_file_count =
         u64::try_from(sizes.len()).map_err(|_| FileSizeError::FileCountOverflow)?;
-    let distribution = sizes
-        .first()
-        .zip(sizes.last())
-        .map(|(&min_bytes, &max_bytes)| {
-            let percentile =
-                |p: u128| sizes[((sizes.len() as u128 * p).div_ceil(100) - 1) as usize];
-            FileSizeDistribution {
-                min_bytes,
-                p50_bytes: percentile(50),
-                p95_bytes: percentile(95),
-                p99_bytes: percentile(99),
-                max_bytes,
-            }
-        });
+    let distribution = summarize(&mut sizes).map(|values| FileSizeDistribution {
+        min_bytes: values.min,
+        p50_bytes: values.p50,
+        p95_bytes: values.p95,
+        p99_bytes: values.p99,
+        max_bytes: values.max,
+    });
     let profile = FileSizeProfile {
         observed_file_count,
         measured_file_count,

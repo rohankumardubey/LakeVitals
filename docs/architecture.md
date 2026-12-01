@@ -1,8 +1,8 @@
 # Architecture direction
 
 Status: the CLI entry point, `src/model/` contracts, local Delta metadata adapter,
-small-file and update-recency rules are implemented, with integration tests and
-runnable inspection/diagnostic examples. Partition rules, scan orchestration,
+small-file, update-recency and partition-layout rules are implemented, with
+integration tests and runnable inspection/diagnostic examples. Scan orchestration,
 configuration and renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
@@ -146,6 +146,16 @@ Unavailable timestamps and unconfigured cadence remain not assessed. File
 inventory and metadata collection time do not determine this check's result.
 See [recency semantics](decisions/0005-update-recency-diagnostics.md) for precise
 timing, arithmetic and evidence boundaries.
+
+`checks::partitions` groups complete identity-partition keys in declared column
+order, retaining SQL null as distinct from literal strings. It records per-group
+file/byte totals, shared nearest-rank distributions, tiny-partition candidates
+and exact largest-partition shares. An explicit policy selects file or byte
+concentration and requires at least two partitions. Unknown keys, sizes and
+partial inventories cannot produce full-table findings or passes. Empty,
+unpartitioned and insufficient populations have explicit not-assessed outcomes.
+See [partition semantics](decisions/0006-partition-layout-diagnostics.md) for
+group identity, malformed metadata, zero-byte and threshold behavior.
 
 Small files and partition imbalance are layout signals, not measured query
 latency. Thresholds depend on workload and should be configurable. Update-recency

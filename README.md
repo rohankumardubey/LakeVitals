@@ -16,10 +16,10 @@ The goal is simple: help data engineers decide which tables need attention,
 understand why, and choose a sensible next action.
 
 **Development preview.** The library reads metadata from baseline local Delta
-tables and evaluates small-file layout and update-recency policies. Runnable
-examples demonstrate inspection and diagnostics. The main CLI provides help and
-version output; scan orchestration and report generation remain planned. There is no supported
-release or published package today.
+tables and evaluates small-file, update-recency and partition-layout policies.
+Runnable examples demonstrate inspection and diagnostics. The main CLI provides
+help and version output; scan orchestration and report generation remain planned.
+There is no supported release or published package today.
 
 ## Design principles
 
@@ -93,6 +93,21 @@ commit timestamps return an error. Missing or partial timestamps cannot produce
 a pass. This measures commit recency, including maintenance commits, rather than
 event-time freshness. See the [recency semantics](docs/decisions/0005-update-recency-diagnostics.md).
 
+Inspect partition layout with explicit tiny-partition and concentration thresholds:
+
+```sh
+cargo run --locked --example check_partitions -- \
+  tests/fixtures/delta/minimal 1024 1 2 2 bytes 3 4
+```
+
+This example uses a 1,024-byte tiny cutoff, a minimum tiny-partition share of 1/2,
+at least two partitions, and a largest-partition byte share of at least 3/4.
+Use `files` to assess file concentration instead. The profile includes composite
+partition keys, per-group file/byte totals and distributions. Incomplete evidence
+stays partial; unpartitioned tables and insufficient samples remain not assessed.
+These are demonstration thresholds. Layout concentration does not prove workload
+skew or query latency. See the [partition semantics](docs/decisions/0006-partition-layout-diagnostics.md).
+
 For local development:
 
 ```sh
@@ -125,8 +140,9 @@ without opening data files or modifying the source.
 
 The [`checks`](src/checks/mod.rs) library evaluates normalized metadata independently
 of storage. File-size profiling, exact ratio comparisons, policy validation and
-finding construction have separate responsibilities. Recency evaluation accepts
-its assessment time from the caller and reads no clock.
+finding construction have separate responsibilities. File and partition profiles
+share nearest-rank distributions. Recency evaluation accepts its assessment time
+from the caller and reads no clock.
 
 See the [architecture guide](docs/architecture.md) for component boundaries and
 the [contract decision](docs/decisions/0002-internal-assessment-contracts.md) for
