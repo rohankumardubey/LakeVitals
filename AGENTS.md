@@ -48,8 +48,12 @@ uses explicit cadence and caller-supplied assessment time. Partition rules
 preserve incomplete coverage and distinguish layout signals from workload skew.
 CLI scan orchestration and reports are planned.
 
-The initial source is local Delta Lake metadata. Future platform support belongs
-behind adapters. Keep rule evaluation independent of storage and cloud SDKs.
+The long-term product goal is to discover/list and assess lakehouses across
+platforms, including Databricks and self-managed environments. Local Delta Lake
+metadata is the initial implementation, not the product's permanent scope.
+Follow the cross-platform scope in `docs/ROADMAP.txt`. Platform discovery,
+catalog access, authentication and format-specific behavior belong behind
+adapters. Keep rule evaluation independent of storage and cloud SDKs.
 Do not introduce a web service, database, governance platform or remediation
 engine just to implement a POC task.
 

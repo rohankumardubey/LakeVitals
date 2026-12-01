@@ -9,6 +9,24 @@ Milestones are ordered by dependency, not promised release dates.
 Task IDs below are local planning references, not GitHub issue numbers.
 [x] means implemented and verified. [ ] means incomplete.
 
+Product reach
+-------------
+The long-term goal is to discover/list and assess lakehouses across providers
+and self-managed environments, explicitly including Databricks. Local Delta is
+the first source, not a limit on the product's eventual reach.
+
+Plan catalog/schema/table discovery where available and authorized, alongside
+explicit table selection. Track table formats (including Delta Lake, Iceberg
+and Hudi), storage access and platform/catalog integrations separately. Support
+for a format does not establish support for a platform's authentication,
+discovery, managed-table access or newer protocol features.
+
+Expand through validated adapters and maintain a support matrix for formats,
+platforms/catalogs, discovery, authentication, protocol versions and diagnostic
+capabilities. This is a product goal, not a claim of universal support today.
+Keep shared checks portable; format-specific signals must declare applicability
+and unavailable capabilities must remain explicit.
+
 Agent workflow
 --------------
 1. Read AGENTS.md for project standards, Git workflow and completion requirements.
@@ -112,7 +130,8 @@ Dependency: a usable, validated POC.
 [ ] P4.1 Save scan history and compare only compatible versions and policies.
 [ ] P4.2 Detect schema changes and format-specific maintenance risks.
 [ ] P4.3 Add per-table policy overrides, discovery and table filters.
-[ ] P4.4 Add one additional source environment based on real user needs.
+[ ] P4.4 Add the first additional source environment toward the cross-platform
+         goal above, prioritizing validated access and real user needs.
 [ ] P4.5 Handle partial failures, bounded concurrency and large-table metadata limits.
 [ ] P4.6 Validate representative tables and document the source support matrix.
 [ ] P4.7 Select a license and release/distribution approach before public release.
@@ -122,8 +141,10 @@ interpret changes and distinguish healthy results from incomplete scans.
 
 LATER: VALIDATED DEMAND
 -----------------------
-Candidates: Iceberg, additional cloud/catalog adapters, event-time freshness,
-query-history evidence, scheduled execution and a thin UI.
+Source expansion: continue format, platform/catalog and discovery coverage
+toward the product goal above through validated adapters.
+Other candidates: event-time freshness, query-history evidence, scheduled
+execution and a thin UI.
 
 Deferred: automatic remediation, full lineage, governance workflows, streaming
 monitoring, AI-generated diagnosis and exact cost-saving claims.
