@@ -2,8 +2,9 @@
 
 ## Git workflow — user preference
 
-- Work on a local `feat/<issue>` branch before editing. Use the issue number or
-  a short issue slug, such as `feat/metadata-contracts`, when no number exists.
+- Work on a local `feat/<descriptive-slug>` branch before editing, such as
+  `feat/metadata-contracts`. Do not include issue numbers or other numeric prefixes
+  in branch names. Reference the issue in the PR description instead.
 - Never work directly on `main` or push directly to `main`.
 - Leave changes local and uncommitted for the user to review, commit and push
   manually. Do not commit, push any branch, open a PR or merge unless the user

@@ -39,7 +39,8 @@ demonstrates the local reader feeding this pure rule.
 dependencies, completed work and acceptance criteria. Inspect the code before
 assuming its recorded status is current. Do not maintain a second task list here.
 
-**Git workflow:** create or use a local `feat/<issue>` branch before editing.
+**Git workflow:** create or use a local `feat/<descriptive-slug>` branch before
+editing. Do not include issue numbers or numeric prefixes in branch names.
 Never edit directly on or push directly to `main`. Leave changes uncommitted for
 the user to review, commit and push manually. Do not push any branch, open a PR
 or merge unless explicitly requested later. This applies to future AI sessions.
@@ -62,7 +63,8 @@ may differ in automatic discovery.
 For implementation:
 
 > Read AGENTS.md, docs/ROADMAP.txt, docs/architecture.md and the lakevitals-build
-> skill. Inspect the current code and work on a local feat/<issue> branch. Complete
+> skill. Inspect the current code and work on a local feat/<descriptive-slug> branch
+> without issue numbers or numeric prefixes. Complete
 > the next dependency-ready task from the development plan, validate the result
 > and update its status. Leave all changes local and uncommitted for review.
 

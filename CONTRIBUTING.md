@@ -10,8 +10,9 @@ Use an incomplete task from `docs/ROADMAP.txt`. Open a feature issue with its ta
 ID, acceptance criteria and dependencies if coordination would help. Agree on shared
 contracts before two contributors independently implement adapters and checks.
 
-Work locally on `feat/<issue>` before editing. Use an issue number or descriptive
-slug, such as `feat/metadata-contracts` or `feat/local-delta-reader`. Never edit
+Work locally on `feat/<descriptive-slug>` before editing, such as
+`feat/metadata-contracts` or `feat/local-delta-reader`. Keep branch names free of
+issue numbers and numeric prefixes; reference the issue in the PR description. Never edit
 directly on `main` or push directly to it. AI assistants must leave changes
 uncommitted and must not push, open PRs or merge; the user reviews, commits and
 pushes manually unless they explicitly request a different action later.
