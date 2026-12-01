@@ -37,8 +37,10 @@ acceptance criteria in `docs/ROADMAP.txt`, the canonical development plan.
 
 Build a lightweight lakehouse assessment CLI in Rust. Read README.md for the
 public overview, `docs/ROADMAP.txt` for tasks and `docs/architecture.md` for
-boundaries. The CLI supports help/version, and the library provides internal
-metadata/assessment contracts. Scanning and reports are planned.
+boundaries. The CLI supports help/version. The library provides internal
+metadata/assessment contracts and a bounded local Delta metadata reader, with a
+runnable inspection example. Health checks, CLI scan orchestration and reports
+are planned.
 
 The initial source is local Delta Lake metadata. Future platform support belongs
 behind adapters. Keep rule evaluation independent of storage and cloud SDKs.

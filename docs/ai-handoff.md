@@ -15,11 +15,16 @@ instruction source. The user subsequently authorized the repository setup.
 ## Current continuation point
 
 Implemented: CLI help/version, invalid-command handling, versioned internal
-metadata/assessment contracts in `src/model/`, CLI and contract integration tests,
-CI definition, roadmap, architecture guidance and project skills.
+metadata/assessment contracts in `src/model/`, the local Delta metadata adapter in
+`src/sources/delta/`, an inspection example, source/CLI/contract tests, CI definition,
+roadmap, architecture guidance and project skills.
 
-Not implemented: source readers, health rules, scan commands,
+Not implemented: health rules, the main CLI scan command,
 configuration, report generation, cloud access or a UI.
+
+The source boundary and dependency decisions are documented in
+`docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern
+Delta features or cloud/catalog environments from the Kernel dependency.
 
 **Plan and continuation point:** read `docs/ROADMAP.txt` for the next task,
 dependencies, completed work and acceptance criteria. Inspect the code before

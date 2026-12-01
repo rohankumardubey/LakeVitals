@@ -9,7 +9,7 @@ fn help_describes_the_actual_capability() {
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).expect("help should be UTF-8");
     assert!(stdout.contains("Usage: lakevitals"));
-    assert!(stdout.contains("foundation only"));
+    assert!(stdout.contains("CLI scanning, health checks and reports are planned"));
 }
 
 #[test]

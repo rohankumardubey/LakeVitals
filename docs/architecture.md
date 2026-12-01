@@ -1,8 +1,8 @@
 # Architecture direction
 
-Status: the CLI entry point and `src/model/` contracts are implemented, with
-integration tests. Source readers, rules, configuration and renderers remain
-planned. Introduce those modules as behavior arrives.
+Status: the CLI entry point, `src/model/` contracts and local Delta metadata adapter
+are implemented, with integration tests and a runnable inspection example.
+Diagnostic rules, scan orchestration, configuration and renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -40,8 +40,8 @@ Assessment ── findings + coverage + partial failures + versions
 | Checks | Pure evaluation of evidence against policies | Network access, mutation or HTML |
 | Report | Rendering the same assessment into JSON and HTML | Recomputing health findings |
 
-The library exposes `model`. Future modules within the initial package may include
-`sources`, `checks`, `report`, and `config`. Avoid empty abstractions before
+The library exposes `model` and `sources::delta`. Future modules within the initial
+package may include `checks`, `report`, and `config`. Avoid empty abstractions before
 implementation needs them.
 
 ## Contract requirements for Phase 1
@@ -98,10 +98,24 @@ in the model. See [the contract decision](decisions/0002-internal-assessment-con
 
 ## Delta reader boundary
 
-Use a maintained compatible reader after evaluating its supported protocol
-features. Reconstruct the active snapshot, including checkpoints and removals;
-do not count every Parquet file in a directory or sum only the latest JSON log.
-Record unsupported feature errors rather than parsing past them.
+`LocalDeltaReader` owns a reusable Delta Kernel engine backed by local storage.
+It loads a consistent snapshot, consumes all selected metadata rows without a
+predicate, and normalizes schema, partition values, file statistics and identity.
+The API is blocking and accepts caller-supplied collection time.
+
+Supported tables use Parquet, reader protocol 1 and writer protocol 1 or 2.
+Kernel handles checkpoint/removal replay. Newer protocol features, column mapping
+and deletion vectors are rejected rather than silently interpreted. Schema/file
+mapping, commit timestamps and errors have separate modules inside the adapter.
+The model itself has no Kernel types or source I/O.
+
+File extraction honors selection vectors and nullable partition-map entries.
+Missing partition keys are invalid metadata, not SQL nulls. Commit timestamps
+come only from commitInfo for the selected revision. If its JSON was removed
+after checkpointing, the timestamp is unavailable; file mtimes are never used.
+No data-file reads, existence checks, source writes or health evaluation occur.
+See [the reader decision](decisions/0003-local-delta-kernel-reader.md) for evaluation,
+dependency pins, compatibility fixtures and current limits.
 
 The POC reads local tables. A future adapter may need catalog or platform APIs
 for managed tables without direct storage access. Generic format support alone
@@ -120,7 +134,7 @@ should make raw locations optional or redacted when sharing would expose details
 
 ## Future decisions
 
-Reader library, configuration format, JSON contract, HTML template engine,
+Configuration format, JSON contract, HTML template engine,
 scan-history format, second adapter and license will be chosen at their
 [development-plan](ROADMAP.txt) milestones, with short decision records. A database
 and web server are not POC dependencies.
