@@ -5,12 +5,14 @@ use lakevitals::{
     config::{ConfigError, ScanConfig},
     diagnostics::{DiagnosticDetails, DiagnosticInput, DiagnosticRunner, RulePolicies},
     model::{
-        CheckOutcome, CommitTimestamp, ContractError, DiagnosticError, DiagnosticErrorKind,
-        MODEL_VERSION, Metadata, NormalizedSnapshot, ScanError, ScanErrorKind, TableAssessment,
-        UnavailableMetadata, UnavailableReason, UnixMillis,
+        CheckOutcome, ContractError, DiagnosticError, DiagnosticErrorKind, MODEL_VERSION, Metadata,
+        NormalizedSnapshot, ScanError, ScanErrorKind, TableAssessment, UnavailableMetadata,
+        UnavailableReason, UnixMillis,
     },
 };
 
+#[path = "support/diagnostic_snapshots.rs"]
+mod diagnostic_snapshots;
 #[path = "support/metadata.rs"]
 mod metadata;
 
@@ -23,19 +25,7 @@ fn config(input: &str) -> Result<ScanConfig, ConfigError> {
 }
 
 fn snapshot(sizes: &[u64], commit_millis: i64) -> NormalizedSnapshot {
-    let mut snapshot = metadata::snapshot(sizes);
-    snapshot.metadata.partition_columns = Metadata::Complete(vec!["region".into()]);
-    if let Metadata::Complete(files) = &mut snapshot.metadata.active_files {
-        for (index, file) in files.iter_mut().enumerate() {
-            file.partition_values =
-                Metadata::Complete([("region".into(), Some(index.to_string()))].into());
-        }
-    }
-    snapshot.metadata.last_commit = Metadata::Complete(CommitTimestamp {
-        timestamp: UnixMillis(commit_millis),
-        provenance: "synthetic commit timestamp".into(),
-    });
-    snapshot
+    diagnostic_snapshots::snapshot("synthetic.sizes", sizes, commit_millis)
 }
 
 #[test]

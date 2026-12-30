@@ -200,6 +200,9 @@ source failure count as skips, and original results remain inspectable.
 See the [summary decision](decisions/0009-assessment-summary.md) for coverage
 denominators and ordering.
 
+The [diagnostic regression matrix](diagnostic-regressions.md) maps the coverage
+and boundary contracts to tests over independently specified synthetic snapshots.
+
 ## Future decisions
 
 Report JSON contract, HTML template engine,

@@ -4,38 +4,25 @@ use lakevitals::{
     config::ScanConfig,
     diagnostics::{DiagnosticDetails, DiagnosticInput, DiagnosticRunner, RulePolicies},
     model::{
-        CheckAssessment, CheckContext, CheckOutcome, CommitTimestamp, Evidence, Finding, Metadata,
-        MetricValue, NormalizedSnapshot, PolicyReference, ScanAssessment, ScanError, ScanErrorKind,
-        Severity, TableAssessment, UnavailableReason, UnixMillis,
+        CheckAssessment, CheckContext, CheckOutcome, Evidence, Finding, Metadata, MetricValue,
+        NormalizedSnapshot, PolicyReference, ScanAssessment, ScanError, ScanErrorKind, Severity,
+        TableAssessment, UnavailableReason, UnixMillis,
     },
     summary::{AssessmentSummary, CheckCounts, FindingPosition, TableCounts},
 };
 
+#[path = "support/diagnostic_snapshots.rs"]
+mod diagnostic_snapshots;
 #[path = "support/metadata.rs"]
 mod metadata;
+
+use diagnostic_snapshots::snapshot;
 
 const SAMPLE: &str = include_str!("../lakevitals.example.json");
 const TIME: UnixMillis = UnixMillis(5_000);
 
 fn config(input: &str) -> ScanConfig {
     ScanConfig::from_json(input, Path::new(env!("CARGO_MANIFEST_DIR"))).unwrap()
-}
-
-fn snapshot(id: &str, sizes: &[u64], commit_millis: i64) -> NormalizedSnapshot {
-    let mut snapshot = metadata::snapshot(sizes);
-    snapshot.identity.table.id = id.into();
-    snapshot.metadata.last_commit = Metadata::Complete(CommitTimestamp {
-        timestamp: UnixMillis(commit_millis),
-        provenance: "synthetic commit timestamp".into(),
-    });
-    snapshot.metadata.partition_columns = Metadata::Complete(vec!["region".into()]);
-    if let Metadata::Complete(files) = &mut snapshot.metadata.active_files {
-        for (index, file) in files.iter_mut().enumerate() {
-            file.partition_values =
-                Metadata::Complete([("region".into(), Some(index.to_string()))].into());
-        }
-    }
-    snapshot
 }
 
 fn failure(table: &NormalizedSnapshot) -> DiagnosticInput<'_> {
