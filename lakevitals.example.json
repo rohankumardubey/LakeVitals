@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "tables": [
+    { "id": "demo", "source": "local_delta", "path": "tests/fixtures/delta/minimal" }
+  ],
+  "rules": {
+    "small_files": {
+      "cutoff_bytes": 1024,
+      "minimum_small_files": 1,
+      "basis": "files",
+      "minimum_share": { "numerator": 1, "denominator": 2 },
+      "severity": "warning"
+    },
+    "recency": {
+      "expected_cadence_millis": 1000,
+      "grace_millis": 200,
+      "severity": "warning"
+    },
+    "partitions": {
+      "tiny_cutoff_bytes": 1024,
+      "minimum_tiny_share": { "numerator": 1, "denominator": 2 },
+      "minimum_partitions": 2,
+      "imbalance_basis": "bytes",
+      "minimum_imbalance_share": { "numerator": 3, "denominator": 4 },
+      "severity": "warning"
+    }
+  },
+  "output": { "json": "reports/demo.json", "html": "reports/demo.html" }
+}

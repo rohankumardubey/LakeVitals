@@ -2,8 +2,9 @@
 
 Status: the CLI entry point, `src/model/` contracts, local Delta metadata adapter,
 small-file, update-recency and partition-layout rules are implemented, with
-integration tests and runnable inspection/diagnostic examples. Scan orchestration,
-configuration and renderers remain planned.
+integration tests and runnable inspection/diagnostic examples. The library
+loads and validates versioned JSON configuration. Scan orchestration and
+renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -35,15 +36,16 @@ Assessment ── findings + coverage + partial failures + versions
 
 | Component | Owns | Does not own |
 | --- | --- | --- |
-| CLI | Arguments, configuration, orchestration, output paths and exit codes | Source protocol parsing |
+| CLI | Arguments, orchestration and exit codes | Source protocol parsing |
+| Config | Versioned file parsing, validation, explicit inputs and output preferences | Source access, rule execution or report writing |
 | Source adapter | Compatible snapshot loading and source-specific capability detection | Rule thresholds or report presentation |
 | Model | Normalized evidence, identities, units, versions and missing-data states | Cloud SDK objects |
 | Checks | Pure evaluation of evidence against policies | Network access, mutation or HTML |
 | Report | Rendering the same assessment into JSON and HTML | Recomputing health findings |
 
-The library exposes `model`, `sources::delta` and `checks`. Future modules within
-the initial package may include `report` and `config`. Avoid empty abstractions before
-implementation needs them.
+The library exposes `model`, `sources::delta`, `checks` and `config`. The latter
+reuses the diagnostic policy constructors for validation and retains explicit
+source kinds for future adapters. See the [version 1 configuration reference](configuration.md).
 
 ## Contract requirements for Phase 1
 
@@ -176,7 +178,7 @@ should make raw locations optional or redacted when sharing would expose details
 
 ## Future decisions
 
-Configuration format, JSON contract, HTML template engine,
+Report JSON contract, HTML template engine,
 scan-history format, second adapter and license will be chosen at their
 [development-plan](ROADMAP.txt) milestones, with short decision records. A database
 and web server are not POC dependencies.

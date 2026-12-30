@@ -46,7 +46,8 @@ runnable inspection example. The checks library evaluates explicit small-file,
 update-recency and partition-layout policies over normalized metadata. Recency
 uses explicit cadence and caller-supplied assessment time. Partition rules
 preserve incomplete coverage and distinguish layout signals from workload skew.
-CLI scan orchestration and reports are planned.
+The config module validates versioned JSON for explicit inputs, rule policies
+and output destinations. CLI scan orchestration and reports are planned.
 
 The long-term product goal is to discover/list and assess lakehouses across
 platforms, including Databricks and self-managed environments. Local Delta Lake

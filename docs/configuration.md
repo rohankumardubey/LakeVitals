@@ -1,0 +1,78 @@
+# Scan configuration
+
+The [sample config](../lakevitals.example.json) selects the synthetic local Delta
+fixture and enables all three diagnostics. Its thresholds illustrate the format.
+The Rust API currently loads, validates and re-encodes config. Connecting it to a
+scan command and report writers is tracked separately.
+
+```rust
+use lakevitals::config::{ConfigError, ScanConfig};
+
+fn main() -> Result<(), ConfigError> {
+    let config = ScanConfig::load("lakevitals.example.json")?;
+    if let Some(policy) = config.rules().small_files() {
+        println!("{}", policy.context().policy.revision);
+    }
+    Ok(())
+}
+```
+
+## Version 1
+
+The file is UTF-8 JSON with required `version`, `tables` and `rules` keys.
+`version` must be the integer `1`. Unknown or repeated keys, unknown sources
+and rules, incorrect types, missing required values and explicit `null` values
+are rejected.
+
+### Tables
+
+Provide a nonempty array. Each entry has a unique `id`, a `source` of
+`"local_delta"`, and a local directory `path`. IDs are case-sensitive and
+start with an ASCII letter or digit. The remaining characters may be ASCII
+letters, digits, dots, underscores or hyphens. These are configuration aliases.
+Source adapters assign table identities independently.
+
+Use native absolute paths or paths relative to this configuration file.
+Blank paths, control characters, and URL schemes are invalid. Dot segments
+are resolved lexically before use. Duplicate resolved paths are rejected,
+including relative and absolute spellings of the same normalized path.
+Validation does not access the tables, so symlink aliases, existence and table
+compatibility are checked by the execution layer. Environment variables and
+home-directory shortcuts are treated as literal path text.
+
+### Rules
+
+Supply at least one of the sections below. Omitting a section disables it for
+every selected table. All fields in an enabled section are required. Severity
+is `info`, `warning` or `critical`. A basis is `files` or `bytes`. Ratios
+use unsigned integer `numerator` and positive integer `denominator` fields,
+preserving exact comparisons. Counts, bytes and milliseconds are unsigned
+64-bit integers.
+
+| Section | Required settings |
+| --- | --- |
+| `small_files` | Positive `cutoff_bytes` and `minimum_small_files`, a `basis`, a `minimum_share` between zero and one inclusive, and `severity`. |
+| `recency` | Positive `expected_cadence_millis`, nonnegative `grace_millis`, and `severity`. The cadence plus grace must fit in an unsigned 64-bit integer. |
+| `partitions` | Positive `tiny_cutoff_bytes`, `minimum_tiny_share` between zero and one inclusive, `minimum_partitions` of at least two, `imbalance_basis`, `minimum_imbalance_share` greater than zero and at most one, and `severity`. |
+
+Equivalent ratios produce comparable effective policy identities. Changes to
+decision settings change the effective revision for that rule. Table selection,
+output preferences and formatting do not change rule identities. Version 1
+has no per-table overrides or implicit rule defaults.
+
+### Output preferences
+
+The optional `output` object accepts `json` and `html` filename paths. A missing
+field leaves that destination unspecified. Config validation rejects overlapping
+destinations and paths that lexically overlap a selected table directory.
+The loader never creates directories or writes reports. A future writer must
+check aliases, permissions, source overlap and overwrite behavior before writing.
+
+## Library entry points
+
+`ScanConfig::load` only reads the specified file. `ScanConfig::from_json` parses
+in memory and takes an absolute base directory for relative paths.
+`ScanConfig::to_json` serializes validated settings with absolute paths so they
+can be loaded with the same meaning from any base directory. Serialized config
+contains paths. Validation errors include trusted field names or JSON
+line/column positions and omit input values, raw parser messages and paths.
