@@ -19,8 +19,9 @@ understand why, and choose a sensible next action.
 tables and evaluates small-file, update-recency and partition-layout policies.
 Runnable examples demonstrate inspection and diagnostics. A shared library
 runner evaluates configured rules over loaded snapshots. Its summary gives
-coverage counts and prioritizes findings by severity. The main CLI provides
-help and version output. Scan orchestration and report generation remain planned.
+coverage counts and prioritizes findings by severity. The library exports
+[versioned JSON reports](docs/json-report.md). The main CLI provides help and
+version output. Scan orchestration and HTML reports remain planned.
 There is no supported release or published package today.
 
 ## Design principles

@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "model_version": 2,
+  "tool_version": "0.1.0",
+  "assessed_at_utc_ms": "8000",
+  "summary": {
+    "tables": {
+      "requested": "2",
+      "loaded": "1",
+      "failed": "1",
+      "loaded_without_selected_checks": "0",
+      "with_completed_checks": "0"
+    },
+    "checks": {
+      "selected": "2",
+      "on_loaded_tables": "1",
+      "completed": "0",
+      "passed": "0",
+      "with_findings": "0",
+      "partial": "0",
+      "not_assessed": "1",
+      "errors": "0",
+      "skipped_source_failure": "1"
+    },
+    "prioritized_findings": []
+  },
+  "tables": [
+    {
+      "status": "loaded",
+      "identity": {
+        "source_id": "golden-source",
+        "table_id": "golden-table",
+        "format": "delta"
+      },
+      "snapshot": {
+        "revision": "7",
+        "collected_at_utc_ms": "5000",
+        "adapter_name": "synthetic",
+        "adapter_version": "1"
+      },
+      "checks": [
+        {
+          "context": {
+            "rule_id": "updates.recency",
+            "rule_version": "1",
+            "policy_id": "golden-recency",
+            "policy_revision": "recency/v1;cadence-ms=1000;grace-ms=200;severity=Warning"
+          },
+          "outcome": {
+            "status": "not_assessed",
+            "reason": { "code": "missing", "detail": "redacted" }
+          },
+          "evidence": [],
+          "findings": [],
+          "details": {
+            "kind": "recency",
+            "age_ms": {
+              "status": "unavailable",
+              "reason": { "code": "missing", "detail": "redacted" }
+            }
+          }
+        }
+      ]
+    },
+    {
+      "status": "source_failed",
+      "identity": {
+        "source_id": "golden-source",
+        "table_id": "golden-failed",
+        "format": "delta"
+      },
+      "error": "not_found",
+      "skipped_checks": [
+        {
+          "rule_id": "updates.recency",
+          "rule_version": "1",
+          "policy_id": "golden-recency",
+          "policy_revision": "recency/v1;cadence-ms=1000;grace-ms=200;severity=Warning"
+        }
+      ]
+    }
+  ]
+}
