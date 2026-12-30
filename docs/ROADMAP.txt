@@ -54,14 +54,15 @@ for explicit local tables, typed rule policies and optional output destinations;
 a common diagnostic runner with typed rule details, isolated failures and
 selected checks skipped after source failures; shared assessment summaries with
 explicit coverage denominators and deterministic finding priority; runnable
-inspection and diagnostic examples; source/check/CLI/contract tests; CI guidance.
+inspection and diagnostic examples; source/check/CLI/contract tests and a
+cross-rule regression matrix; CI guidance.
 
 Not implemented: the main CLI scan command, report generation, scan history,
 cloud integrations or a UI.
 
-Next task in contributor pickup order: the cross-rule boundary and
-missing-evidence regression suite (GitHub issue #10). The versioned JSON report
-(issue #11) can use the runner and shared summary once both are merged.
+Next task in contributor pickup order: versioned JSON reports (GitHub issue #11).
+Map the runner results and shared summary to a stable report contract, preserving
+evidence, coverage and policy context.
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -111,6 +112,8 @@ source support.
          evaluated results. The common runner retains rule details and failure
          scope across all selected policies (issue #8).
 [x] P2.5 Test boundaries, empty tables, unavailable metadata and healthy controls.
+         The cross-rule suite verifies combined behavior and failure isolation
+         (issue #10). See docs/diagnostic-regressions.md for the test matrix.
 
 Exit criterion: every finding is reproducible from its evidence. Missing evidence
 is shown as not assessed or partial rather than passed.
