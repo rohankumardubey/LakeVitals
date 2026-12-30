@@ -25,8 +25,12 @@ with reusable distributions/file-size/ratio utilities in `src/checks/`,
 inspection/diagnostic examples, focused integration tests, CI definition, roadmap,
 architecture guidance and project skills.
 
-Not implemented: the main CLI scan command,
-configuration, report generation, cloud access or a UI.
+The config module validates version 1 JSON with explicit local table inputs,
+rule policies and optional output destinations. The [configuration reference](configuration.md)
+and [sample file](../lakevitals.example.json) describe the format.
+
+Not implemented: the main CLI scan command, report generation, cloud access
+or a UI.
 
 The source boundary and dependency decisions are documented in
 `docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern

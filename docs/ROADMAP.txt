@@ -48,15 +48,17 @@ Delta Kernel adapter; a pure small-file evaluator with explicit count/byte-share
 policies, file-size distributions and evidence coverage; a pure update-recency
 evaluator with explicit cadence/grace and injected assessment time; a pure
 partition-layout profiler/evaluator with exact tiny-partition and concentration
-policies, shared distributions and incomplete coverage; runnable inspection and
-diagnostic examples; source/check/CLI/contract tests; CI guidance.
+policies, shared distributions and incomplete coverage; versioned JSON config
+for explicit local tables, typed rule policies and optional output destinations;
+runnable inspection and diagnostic examples; source/check/CLI/contract tests;
+CI guidance.
 
-Not implemented: the main CLI scan command, configuration, report generation,
-scan history, cloud integrations or a UI.
+Not implemented: the common diagnostic runner, main CLI scan command, report
+generation, scan history, cloud integrations or a UI.
 
-Next task: P3.1, starting with versioned scan/policy configuration (GitHub issue
-#7). Define and validate explicit settings before connecting them to execution.
-The scan command depends on the common assessment runner and JSON report work.
+Next task: unify diagnostic execution and error handling (GitHub issue #8).
+Run the selected policies against one normalized snapshot with consistent
+evidence and failure handling. The scan command also depends on JSON report work.
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -114,6 +116,7 @@ PHASE 3: USABLE POC
 Dependency: validated source reader and health checks from Phases 1 and 2.
 
 [ ] P3.1 Add a scan command and a documented configuration format.
+         Versioned config loading is verified (issue #7). The scan command remains.
 [ ] P3.2 Produce versioned JSON and self-contained HTML from the same assessment.
 [ ] P3.3 Display tables assessed, skipped checks, errors and prioritized findings.
 [ ] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics.
@@ -157,7 +160,7 @@ Technical constraints
 - Use deterministic rule evaluation and caller-supplied assessment time.
 - Plan portable HTML and versioned JSON; the wire schema is not frozen.
 - File-based policies and local scan/report files are sufficient for the POC.
-- Choose the configuration format in P3.1. No POC database or web service.
+- Scan configuration uses versioned JSON. No POC database or web service.
 - Add runtime dependencies when implementation needs justify them.
 - Preserve the interpretation and missing-data rules in AGENTS.md and
   docs/architecture.md. Do not claim performance, freshness or savings beyond

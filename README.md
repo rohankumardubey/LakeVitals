@@ -51,6 +51,8 @@ cargo run --locked -- --version
 
 These commands exercise the current CLI. A `scan` command is not implemented.
 The repository includes its toolchain configuration and lockfile.
+To load table selections and diagnostic policies from a file in Rust, see the
+[configuration reference](docs/configuration.md).
 
 Inspect the included synthetic Delta metadata:
 
