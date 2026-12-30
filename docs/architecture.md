@@ -3,8 +3,8 @@
 Status: the CLI entry point, `src/model/` contracts, local Delta metadata adapter,
 small-file, update-recency and partition-layout rules are implemented, with
 integration tests and runnable inspection/diagnostic examples. The library
-loads and validates versioned JSON configuration. Scan orchestration and
-renderers remain planned.
+loads and validates versioned JSON configuration and runs selected rules over
+supplied snapshots. CLI scan orchestration and renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -41,9 +41,10 @@ Assessment ── findings + coverage + partial failures + versions
 | Source adapter | Compatible snapshot loading and source-specific capability detection | Rule thresholds or report presentation |
 | Model | Normalized evidence, identities, units, versions and missing-data states | Cloud SDK objects |
 | Checks | Pure evaluation of evidence against policies | Network access, mutation or HTML |
+| Diagnostic runner | Stable rule execution, typed details, isolated failures and skipped selected checks | Source loading, clocks or rendering |
 | Report | Rendering the same assessment into JSON and HTML | Recomputing health findings |
 
-The library exposes `model`, `sources::delta`, `checks` and `config`. The latter
+The library exposes `model`, `sources::delta`, `checks`, `diagnostics` and `config`. The latter
 reuses the diagnostic policy constructors for validation and retains explicit
 source kinds for future adapters. See the [version 1 configuration reference](configuration.md).
 
@@ -75,7 +76,7 @@ Once released, version schema changes and reject incompatible comparisons.
   unavailable reason: not collected, missing, unsupported or inaccessible.
   `complete_value()` never returns partial data; `collected_value()` explicitly
   exposes the collected subset. Complete collections can be empty.
-- `NormalizedSnapshot` has internal model version 1, source/table/revision and
+- `NormalizedSnapshot` records the internal model version, source/table/revision and
   adapter identity, caller-supplied collection time and `TableMetadata`.
   Nested schemas retain nullability. File metadata uses bytes and distinguishes
   physical record statistics from live logical row counts.
@@ -90,7 +91,8 @@ Once released, version schema changes and reject incompatible comparisons.
   limitations. Rule/version/policy and evidence come from its enclosing check;
   table/revision identity comes from its enclosing `TableAssessment`.
 - `ScanAssessment` records tool/model versions and caller-supplied assessment
-  time separately from metadata collection time. It preserves table failures.
+  time separately from metadata collection time. Source failures retain their
+  skipped policy contexts. Rule failures use a separate typed diagnostic error.
   Empty scans and tables with no checks do not imply healthy results.
 
 The model validates structural evidence completeness, not rule correctness or
@@ -175,6 +177,15 @@ Incomplete statistics must not yield exact row or null-count claims.
 Source-derived content is untrusted. HTML reports must escape names, paths,
 comments and other strings. Diagnostics must avoid exposing credentials. Reports
 should make raw locations optional or redacted when sharing would expose details.
+
+## Common diagnostic execution
+
+`DiagnosticRunner` accepts selected policies and an explicit assessment time.
+It keeps caller table order and evaluates small-file, recency and partition
+policies in that order over each supplied snapshot. Each result carries the
+original assessment and typed rule details. Rule errors stay local to their
+check. Source failures preserve the selected policies that were skipped.
+See the [runner decision](decisions/0008-common-diagnostic-runner.md).
 
 ## Future decisions
 

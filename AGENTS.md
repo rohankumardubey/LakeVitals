@@ -47,7 +47,9 @@ update-recency and partition-layout policies over normalized metadata. Recency
 uses explicit cadence and caller-supplied assessment time. Partition rules
 preserve incomplete coverage and distinguish layout signals from workload skew.
 The config module validates versioned JSON for explicit inputs, rule policies
-and output destinations. CLI scan orchestration and reports are planned.
+and output destinations. A shared runner evaluates selected rules over supplied
+snapshots and preserves per-rule failures. CLI scan orchestration and reports
+are planned.
 
 The long-term product goal is to discover/list and assess lakehouses across
 platforms, including Databricks and self-managed environments. Local Delta Lake

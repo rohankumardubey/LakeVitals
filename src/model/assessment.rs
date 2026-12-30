@@ -3,8 +3,8 @@ use std::fmt;
 use std::num::NonZeroU64;
 
 use super::{
-    Coverage, MODEL_VERSION, Metadata, SnapshotIdentity, TableIdentity, UnavailableMetadata,
-    UnixMillis,
+    Coverage, DiagnosticError, MODEL_VERSION, Metadata, SnapshotIdentity, TableIdentity,
+    UnavailableMetadata, UnixMillis,
 };
 
 /// Numeric units are encoded in the variant rather than inferred from a label.
@@ -108,7 +108,7 @@ pub enum CheckOutcome {
     Findings,
     NotAssessed(UnavailableMetadata),
     Partial { reason: String },
-    Error(ScanError),
+    Error(DiagnosticError),
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -210,7 +210,7 @@ impl CheckAssessment {
         })
     }
 
-    pub fn failed(context: CheckContext, error: ScanError) -> Self {
+    pub fn failed(context: CheckContext, error: DiagnosticError) -> Self {
         Self {
             context,
             outcome: CheckOutcome::Error(error),
@@ -236,33 +236,36 @@ impl CheckAssessment {
     }
 }
 
-/// A source-loading failure has no fabricated snapshot or healthy check results.
+/// A table outcome can carry bare assessments or rule results with typed details.
+/// A source-loading failure has no snapshot or executed checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum TableAssessment {
+pub enum TableAssessment<C = CheckAssessment> {
     Assessed {
         snapshot: SnapshotIdentity,
-        checks: Vec<CheckAssessment>,
+        checks: Vec<C>,
     },
     Failed {
         table: TableIdentity,
         error: ScanError,
+        /// Selected policies that could not run because no snapshot was loaded.
+        skipped_checks: Vec<CheckContext>,
     },
 }
 
 /// In-memory assessment envelope. This is not a serialized report schema.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct ScanAssessment {
+pub struct ScanAssessment<C = CheckAssessment> {
     model_version: u32,
     tool_version: String,
     /// Explicit caller-provided evaluation time, separate from metadata collection.
     pub assessed_at: UnixMillis,
     /// One entry per requested table, including failures and unassessed checks.
     /// An empty list or a table with no checks does not imply a healthy scan.
-    pub tables: Vec<TableAssessment>,
+    pub tables: Vec<TableAssessment<C>>,
 }
 
-impl ScanAssessment {
-    pub fn new(assessed_at: UnixMillis, tables: Vec<TableAssessment>) -> Self {
+impl<C> ScanAssessment<C> {
+    pub fn new(assessed_at: UnixMillis, tables: Vec<TableAssessment<C>>) -> Self {
         Self {
             model_version: MODEL_VERSION,
             tool_version: env!("CARGO_PKG_VERSION").into(),

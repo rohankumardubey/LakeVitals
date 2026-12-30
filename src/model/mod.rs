@@ -1,15 +1,17 @@
 //! Source-independent metadata and assessment contracts.
 
 mod assessment;
+mod diagnostic_error;
 mod metadata;
 
 pub use assessment::*;
+pub use diagnostic_error::*;
 pub use metadata::*;
 
 /// Version of the in-memory contracts, independent of the package version.
 ///
 /// A future serialized report will have its own explicit schema and version.
-pub const MODEL_VERSION: u32 = 1;
+pub const MODEL_VERSION: u32 = 2;
 
 /// An instant expressed in milliseconds since the Unix epoch, in UTC.
 ///

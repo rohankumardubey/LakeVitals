@@ -317,14 +317,10 @@ fn source_failures_preserve_error_categories_without_fabricated_snapshots() {
             kind,
             message: "Sanitized synthetic diagnostic".into(),
         };
-        let check = CheckAssessment::failed(context(), error.clone());
-        assert_eq!(check.outcome(), &CheckOutcome::Error(error.clone()));
-        assert!(check.evidence().is_empty());
-        assert!(check.findings().is_empty());
-
-        let table = TableAssessment::Failed {
+        let table: TableAssessment = TableAssessment::Failed {
             table: identity().table,
             error,
+            skipped_checks: vec![context()],
         };
         assert!(matches!(table, TableAssessment::Failed { error, .. } if error.kind == kind));
     }

@@ -4,6 +4,9 @@ Date: 2026-12-01
 
 Status: accepted for the internal Phase 1 contracts.
 
+Model version 2 updated the rule error payload and table failure results.
+See [decision 0008](0008-common-diagnostic-runner.md).
+
 ## Context
 
 An empty table, missing metadata and a partly collected file inventory can all

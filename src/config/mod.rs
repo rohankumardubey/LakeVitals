@@ -15,10 +15,10 @@ use std::path::Path;
 
 use serde::{Deserialize, Serialize};
 
+pub use crate::diagnostics::RulePolicies;
 pub use error::ConfigError;
 use output::OutputFile;
 pub use output::OutputPreferences;
-pub use rules::RulePolicies;
 use rules::RulesFile;
 use tables::{TableFile, validate_tables};
 pub use tables::{TableInput, TableSource};
