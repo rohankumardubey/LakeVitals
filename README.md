@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/lakevitals-hero.png" alt="LakeVitals. Lakehouse health, backed by evidence. Observe. Understand. Improve. A layered teal lakehouse with a diagnostic pulse." width="100%">
+  <img src="docs/assets/lakevitals-hero.png" alt="LakeVitals. Lakehouse health, backed by evidence. Observe. Understand. Improve." width="100%">
 </p>
 
 <p align="center">
