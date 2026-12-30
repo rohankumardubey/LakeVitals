@@ -17,8 +17,9 @@ understand why, and choose a sensible next action.
 
 **Development preview.** The library reads metadata from baseline local Delta
 tables and evaluates small-file, update-recency and partition-layout policies.
-Runnable examples demonstrate inspection and diagnostics. The main CLI provides
-help and version output; scan orchestration and report generation remain planned.
+Runnable examples demonstrate inspection and diagnostics. A shared library
+runner evaluates configured rules over loaded snapshots. The main CLI provides
+help and version output. Scan orchestration and report generation remain planned.
 There is no supported release or published package today.
 
 ## Design principles

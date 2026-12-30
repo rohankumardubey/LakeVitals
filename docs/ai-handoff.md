@@ -29,6 +29,11 @@ The config module validates version 1 JSON with explicit local table inputs,
 rule policies and optional output destinations. The [configuration reference](configuration.md)
 and [sample file](../lakevitals.example.json) describe the format.
 
+`DiagnosticRunner` uses those policies to assess supplied normalized snapshots
+at a shared time. Its results retain the rule assessments and typed details.
+Source failures carry skipped policy contexts, and a rule failure preserves
+other results. See the [runner decision](decisions/0008-common-diagnostic-runner.md).
+
 Not implemented: the main CLI scan command, report generation, cloud access
 or a UI.
 

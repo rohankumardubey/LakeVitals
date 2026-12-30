@@ -11,35 +11,13 @@ use crate::checks::{
 use crate::model::Severity;
 
 use super::{
-    ConfigError,
+    ConfigError, RulePolicies,
     wire::{enum_string, object, present_object},
 };
 
 const SMALL_FILES_ID: &str = "config.small-files";
 const RECENCY_ID: &str = "config.recency";
 const PARTITIONS_ID: &str = "config.partitions";
-
-/// Selected policies. An omitted rule has no effective policy.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct RulePolicies {
-    small_files: Option<SmallFilePolicy>,
-    recency: Option<RecencyPolicy>,
-    partitions: Option<PartitionPolicy>,
-}
-
-impl RulePolicies {
-    pub fn small_files(&self) -> Option<&SmallFilePolicy> {
-        self.small_files.as_ref()
-    }
-
-    pub fn recency(&self) -> Option<&RecencyPolicy> {
-        self.recency.as_ref()
-    }
-
-    pub fn partitions(&self) -> Option<&PartitionPolicy> {
-        self.partitions.as_ref()
-    }
-}
 
 #[derive(Deserialize, Serialize)]
 #[serde(deny_unknown_fields)]
@@ -68,12 +46,12 @@ impl TryFrom<RulesFile> for RulePolicies {
     type Error = ConfigError;
 
     fn try_from(file: RulesFile) -> Result<Self, Self::Error> {
-        let rules = Self {
-            small_files: file.small_files.map(SmallFilesFile::validate).transpose()?,
-            recency: file.recency.map(RecencyFile::validate).transpose()?,
-            partitions: file.partitions.map(PartitionsFile::validate).transpose()?,
-        };
-        if rules.small_files.is_none() && rules.recency.is_none() && rules.partitions.is_none() {
+        let rules = Self::new(
+            file.small_files.map(SmallFilesFile::validate).transpose()?,
+            file.recency.map(RecencyFile::validate).transpose()?,
+            file.partitions.map(PartitionsFile::validate).transpose()?,
+        );
+        if rules.is_empty() {
             return Err(ConfigError::field(
                 "rules",
                 "Enable at least one diagnostic rule",

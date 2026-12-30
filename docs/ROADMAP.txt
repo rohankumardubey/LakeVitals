@@ -43,22 +43,24 @@ Agent workflow
 Current state
 -------------
 Implemented: CLI help/version and invalid-command handling; internal model version
-1 for metadata, evidence, findings, assessment coverage and source errors; a local
+2 for metadata, evidence, findings, assessment coverage and typed diagnostic
+and source errors; a local
 Delta Kernel adapter; a pure small-file evaluator with explicit count/byte-share
 policies, file-size distributions and evidence coverage; a pure update-recency
 evaluator with explicit cadence/grace and injected assessment time; a pure
 partition-layout profiler/evaluator with exact tiny-partition and concentration
 policies, shared distributions and incomplete coverage; versioned JSON config
 for explicit local tables, typed rule policies and optional output destinations;
-runnable inspection and diagnostic examples; source/check/CLI/contract tests;
-CI guidance.
+a common diagnostic runner with typed rule details, isolated failures and
+selected checks skipped after source failures; runnable inspection and diagnostic
+examples; source/check/CLI/contract tests; CI guidance.
 
-Not implemented: the common diagnostic runner, main CLI scan command, report
+Not implemented: shared assessment summaries, main CLI scan command, report
 generation, scan history, cloud integrations or a UI.
 
-Next task: unify diagnostic execution and error handling (GitHub issue #8).
-Run the selected policies against one normalized snapshot with consistent
-evidence and failure handling. The scan command also depends on JSON report work.
+Next task: P3.3, the deterministic assessment summary (GitHub issue #9).
+Count table outcomes and check coverage from runner results and prioritize
+findings in stable order for CLI, JSON and HTML consumers.
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -105,7 +107,8 @@ source support.
 [x] P2.2 Add update-recency checks using an expected cadence and injected scan time.
 [x] P2.3 Add partition file/byte distribution and tiny-partition checks.
 [x] P2.4 Attach rule IDs, severity, thresholds, evidence and qualified actions to
-         evaluated results. Contract definitions alone do not complete this task.
+         evaluated results. The common runner retains rule details and failure
+         scope across all selected policies (issue #8).
 [x] P2.5 Test boundaries, empty tables, unavailable metadata and healthy controls.
 
 Exit criterion: every finding is reproducible from its evidence. Missing evidence
