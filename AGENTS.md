@@ -48,7 +48,8 @@ uses explicit cadence and caller-supplied assessment time. Partition rules
 preserve incomplete coverage and distinguish layout signals from workload skew.
 The config module validates versioned JSON for explicit inputs, rule policies
 and output destinations. A shared runner evaluates selected rules over supplied
-snapshots and preserves per-rule failures. CLI scan orchestration and reports
+snapshots and preserves per-rule failures. A shared summary reports coverage
+counts and ranks findings from those results. CLI scan orchestration and reports
 are planned.
 
 The long-term product goal is to discover/list and assess lakehouses across

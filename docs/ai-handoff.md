@@ -34,6 +34,11 @@ at a shared time. Its results retain the rule assessments and typed details.
 Source failures carry skipped policy contexts, and a rule failure preserves
 other results. See the [runner decision](decisions/0008-common-diagnostic-runner.md).
 
+`AssessmentSummary::from_run` is the shared source of coverage counts and
+finding order for future CLI and report consumers. It borrows the original
+run so evidence, typed profiles and failure reasons remain available.
+See the [summary decision](decisions/0009-assessment-summary.md).
+
 Not implemented: the main CLI scan command, report generation, cloud access
 or a UI.
 

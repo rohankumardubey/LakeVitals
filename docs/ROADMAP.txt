@@ -44,23 +44,24 @@ Current state
 -------------
 Implemented: CLI help/version and invalid-command handling; internal model version
 2 for metadata, evidence, findings, assessment coverage and typed diagnostic
-and source errors; a local
-Delta Kernel adapter; a pure small-file evaluator with explicit count/byte-share
+and source errors; a local Delta Kernel adapter; a pure small-file evaluator
+with explicit count/byte-share
 policies, file-size distributions and evidence coverage; a pure update-recency
 evaluator with explicit cadence/grace and injected assessment time; a pure
 partition-layout profiler/evaluator with exact tiny-partition and concentration
 policies, shared distributions and incomplete coverage; versioned JSON config
 for explicit local tables, typed rule policies and optional output destinations;
 a common diagnostic runner with typed rule details, isolated failures and
-selected checks skipped after source failures; runnable inspection and diagnostic
-examples; source/check/CLI/contract tests; CI guidance.
+selected checks skipped after source failures; shared assessment summaries with
+explicit coverage denominators and deterministic finding priority; runnable
+inspection and diagnostic examples; source/check/CLI/contract tests; CI guidance.
 
-Not implemented: shared assessment summaries, main CLI scan command, report
-generation, scan history, cloud integrations or a UI.
+Not implemented: the main CLI scan command, report generation, scan history,
+cloud integrations or a UI.
 
-Next task: P3.3, the deterministic assessment summary (GitHub issue #9).
-Count table outcomes and check coverage from runner results and prioritize
-findings in stable order for CLI, JSON and HTML consumers.
+Next task in contributor pickup order: the cross-rule boundary and
+missing-evidence regression suite (GitHub issue #10). The versioned JSON report
+(issue #11) can use the runner and shared summary once both are merged.
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -122,6 +123,8 @@ Dependency: validated source reader and health checks from Phases 1 and 2.
          Versioned config loading is verified (issue #7). The scan command remains.
 [ ] P3.2 Produce versioned JSON and self-contained HTML from the same assessment.
 [ ] P3.3 Display tables assessed, skipped checks, errors and prioritized findings.
+         Shared counts and finding order are verified (issue #9). CLI and report
+         presentation remain.
 [ ] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics.
 [ ] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo.
 [ ] P3.6 Validate an end-to-end report against independently known fixture results.

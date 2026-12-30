@@ -40,3 +40,9 @@ impl DiagnosticResult {
         self.details.as_ref()
     }
 }
+
+impl AsRef<CheckAssessment> for DiagnosticResult {
+    fn as_ref(&self) -> &CheckAssessment {
+        self.assessment()
+    }
+}
