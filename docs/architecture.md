@@ -4,7 +4,8 @@ Status: the CLI entry point, `src/model/` contracts, local Delta metadata adapte
 small-file, update-recency and partition-layout rules are implemented, with
 integration tests and runnable inspection/diagnostic examples. The library
 loads and validates versioned JSON configuration and runs selected rules over
-supplied snapshots. CLI scan orchestration and renderers remain planned.
+supplied snapshots. A shared view summarizes coverage and ranks findings.
+CLI scan orchestration and renderers remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -28,6 +29,9 @@ Deterministic rules ── evidence + thresholds + outcome + recommendation
     ▼
 Assessment ── findings + coverage + partial failures + versions
     │
+    ▼
+Shared summary + original assessment
+    ├── CLI
     ├── JSON renderer
     └── HTML renderer
 ```
@@ -42,11 +46,13 @@ Assessment ── findings + coverage + partial failures + versions
 | Model | Normalized evidence, identities, units, versions and missing-data states | Cloud SDK objects |
 | Checks | Pure evaluation of evidence against policies | Network access, mutation or HTML |
 | Diagnostic runner | Stable rule execution, typed details, isolated failures and skipped selected checks | Source loading, clocks or rendering |
-| Report | Rendering the same assessment into JSON and HTML | Recomputing health findings |
+| Summary | Coverage denominators and deterministic finding priority | Rule evaluation or presentation |
+| Report | Rendering the assessment and shared summary into JSON and HTML | Recomputing coverage or findings |
 
-The library exposes `model`, `sources::delta`, `checks`, `diagnostics` and `config`. The latter
-reuses the diagnostic policy constructors for validation and retains explicit
-source kinds for future adapters. See the [version 1 configuration reference](configuration.md).
+The library exposes `model`, `sources::delta`, `checks`, `diagnostics`, `summary`
+and `config`. The config module reuses the diagnostic policy constructors for
+validation and retains explicit source kinds for future adapters. See the
+[version 1 configuration reference](configuration.md).
 
 ## Contract requirements for Phase 1
 
@@ -64,8 +70,9 @@ The current types implement the following internal contract meanings:
 - Assessment outcome: passed, finding, not assessed, partial or error, with a
   reason. Severity and assessment completeness are separate dimensions.
 - Assessment envelope: internal model version, tool version, policy identity,
-  evaluation time and individual table/check results. The future serialized report
-  will add a wire schema version and derived requested/assessed table counts.
+  evaluation time and individual table/check results. The shared summary derives
+  coverage counts from this envelope. The future serialized report will add its
+  own wire schema version.
 
 Do not freeze a public JSON schema before validating these contracts on fixtures.
 Once released, version schema changes and reject incompatible comparisons.
@@ -186,6 +193,12 @@ policies in that order over each supplied snapshot. Each result carries the
 original assessment and typed rule details. Rule errors stay local to their
 check. Source failures preserve the selected policies that were skipped.
 See the [runner decision](decisions/0008-common-diagnostic-runner.md).
+
+`AssessmentSummary::from_run` derives table and check coverage and ranks
+findings from the same run for all consumers. Selected checks blocked by
+source failure count as skips, and original results remain inspectable.
+See the [summary decision](decisions/0009-assessment-summary.md) for coverage
+denominators and ordering.
 
 ## Future decisions
 

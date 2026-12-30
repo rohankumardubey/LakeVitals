@@ -236,6 +236,12 @@ impl CheckAssessment {
     }
 }
 
+impl AsRef<CheckAssessment> for CheckAssessment {
+    fn as_ref(&self) -> &CheckAssessment {
+        self
+    }
+}
+
 /// A table outcome can carry bare assessments or rule results with typed details.
 /// A source-loading failure has no snapshot or executed checks.
 #[derive(Debug, Clone, PartialEq, Eq)]
