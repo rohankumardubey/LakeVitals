@@ -39,8 +39,11 @@ finding order for future CLI and report consumers. It borrows the original
 run so evidence, typed profiles and failure reasons remain available.
 See the [summary decision](decisions/0009-assessment-summary.md).
 
-Not implemented: the main CLI scan command, report generation, cloud access
-or a UI.
+The library exports and reads versioned JSON with the shared summary and typed
+report data. See the [JSON report contract](json-report.md) for wire types,
+compatibility and redaction. Source aliases are supplied by the caller.
+
+Not implemented: the main CLI scan command, HTML reports, cloud access or a UI.
 
 The source boundary and dependency decisions are documented in
 `docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern

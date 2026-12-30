@@ -49,8 +49,8 @@ preserve incomplete coverage and distinguish layout signals from workload skew.
 The config module validates versioned JSON for explicit inputs, rule policies
 and output destinations. A shared runner evaluates selected rules over supplied
 snapshots and preserves per-rule failures. A shared summary reports coverage
-counts and ranks findings from those results. CLI scan orchestration and reports
-are planned.
+counts and ranks findings from those results. The report module exports
+versioned JSON in memory. CLI scan orchestration and HTML reports are planned.
 
 The long-term product goal is to discover/list and assess lakehouses across
 platforms, including Databricks and self-managed environments. Local Delta Lake

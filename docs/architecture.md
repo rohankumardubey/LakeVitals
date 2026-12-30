@@ -5,7 +5,8 @@ small-file, update-recency and partition-layout rules are implemented, with
 integration tests and runnable inspection/diagnostic examples. The library
 loads and validates versioned JSON configuration and runs selected rules over
 supplied snapshots. A shared view summarizes coverage and ranks findings.
-CLI scan orchestration and renderers remain planned.
+The report module reads and writes versioned JSON in memory. CLI scan
+orchestration and HTML rendering remain planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -49,8 +50,8 @@ Shared summary + original assessment
 | Summary | Coverage denominators and deterministic finding priority | Rule evaluation or presentation |
 | Report | Rendering the assessment and shared summary into JSON and HTML | Recomputing coverage or findings |
 
-The library exposes `model`, `sources::delta`, `checks`, `diagnostics`, `summary`
-and `config`. The config module reuses the diagnostic policy constructors for
+The library exposes `model`, `sources::delta`, `checks`, `diagnostics`, `summary`,
+`report` and `config`. The config module reuses the diagnostic policy constructors for
 validation and retains explicit source kinds for future adapters. See the
 [version 1 configuration reference](configuration.md).
 
@@ -71,11 +72,12 @@ The current types implement the following internal contract meanings:
   reason. Severity and assessment completeness are separate dimensions.
 - Assessment envelope: internal model version, tool version, policy identity,
   evaluation time and individual table/check results. The shared summary derives
-  coverage counts from this envelope. The future serialized report will add its
-  own wire schema version.
+  coverage counts from this envelope. The serialized report has its own wire
+  schema version.
 
-Do not freeze a public JSON schema before validating these contracts on fixtures.
-Once released, version schema changes and reject incompatible comparisons.
+The JSON contract is validated on synthetic fixtures. Compatibility rules and
+wire versioning are documented in the [JSON report reference](json-report.md)
+and the [report decision](decisions/0010-versioned-json-reports.md).
 
 ## Implemented model
 
@@ -205,7 +207,7 @@ and boundary contracts to tests over independently specified synthetic snapshots
 
 ## Future decisions
 
-Report JSON contract, HTML template engine,
+HTML template engine,
 scan-history format, second adapter and license will be chosen at their
 [development-plan](ROADMAP.txt) milestones, with short decision records. A database
 and web server are not POC dependencies.
