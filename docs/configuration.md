@@ -26,10 +26,11 @@ are rejected.
 ### Tables
 
 Provide a nonempty array. Each entry has a unique `id`, a `source` of
-`"local_delta"`, and a local directory `path`. IDs are case-sensitive and
-start with an ASCII letter or digit. The remaining characters may be ASCII
-letters, digits, dots, underscores or hyphens. These are configuration aliases.
-Source adapters assign table identities independently.
+`"local_delta"`, and a local directory `path`. IDs are public, case-sensitive
+aliases of at most 256 ASCII characters. Start with a letter or digit and use
+letters, digits, dots, underscores or hyphens. The scan uses the alias in reports
+and terminal source diagnostics. Choose aliases you can share and keep them
+stable across runs. See the [output disclosure policy](output-disclosure.md).
 
 Use native absolute paths or paths relative to this configuration file.
 Blank paths, control characters, and URL schemes are invalid. Dot segments

@@ -12,7 +12,7 @@ fn html_selection_uses_its_config_path_with_the_same_finding_exit_code() {
     assert!(!fixture.path("reports/result.json").exists());
     let html = fs::read_to_string(fixture.path("reports/result.html")).unwrap();
     assert!(html.starts_with("<!doctype html>"));
-    assert!(html.contains("lakevitals-synthetic-demo"));
+    assert!(html.contains(">1. demo</h3>"));
     assert!(html.contains("4</dd></div></dl>"));
     fixture.assert_table_unchanged();
 }

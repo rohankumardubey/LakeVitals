@@ -49,7 +49,7 @@ pub(super) fn render(html: &mut String, report: &JsonReport) -> fmt::Result {
             } => {
                 write!(
                     html,
-                    "<div><dt>Revision</dt><dd><code>{}</code></dd></div>+<div><dt>Collected (UTC epoch ms)</dt><dd><code>{}</code></dd></div>+<div><dt>Adapter</dt><dd><code>{}</code></dd></div>+<div><dt>Adapter version</dt><dd><code>{}</code></dd></div></dl>",
+                    "<div><dt>Revision</dt><dd><code>{}</code></dd></div><div><dt>Collected (UTC epoch ms)</dt><dd><code>{}</code></dd></div><div><dt>Adapter</dt><dd><code>{}</code></dd></div><div><dt>Adapter version</dt><dd><code>{}</code></dd></div></dl>",
                     Text(snapshot.revision.as_deref().unwrap_or("Withheld")),
                     snapshot.collected_at_utc_ms.0,
                     Text(snapshot.adapter_name.as_deref().unwrap_or("Withheld")),
@@ -70,7 +70,7 @@ pub(super) fn render(html: &mut String, report: &JsonReport) -> fmt::Result {
                 skipped_checks,
                 ..
             } => {
-                write!(html, "</dl><p>{}</p>", labels::source_error(*error))?;
+                write!(html, "</dl><p>{}</p>", error.message())?;
                 if skipped_checks.is_empty() {
                     html.push_str("<p>No checks were selected for this source.</p>");
                 } else {

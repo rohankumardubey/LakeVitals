@@ -87,35 +87,117 @@ fn empty_all_failed_and_unconfigured_loaded_tables_have_explicit_distinct_messag
 
 #[test]
 fn imported_report_strings_are_text_and_links_are_internal() {
-    let mut wire: Value = serde_json::from_str(&mixed_report().to_json().unwrap()).unwrap();
-    let payload = r#"</style><script src="https://invalid.example/probe"></script><a href='javascript:alert(1)'>&"#;
-    let fields = [
-        "/tool_version",
-        "/tables/0/identity/table_id",
-        "/tables/0/identity/source_id",
-        "/tables/0/checks/0/context/policy_revision",
-        "/tables/0/checks/0/evidence/0/metric",
-        "/tables/0/checks/0/findings/0/observation",
-        "/tables/0/checks/0/findings/0/recommendation",
-        "/tables/0/checks/0/findings/0/limitations/0",
-    ];
-    for (index, field) in fields.iter().enumerate() {
-        *wire.pointer_mut(field).unwrap() = json!(format!("marker-{index}:{payload}"));
+    let report = hostile_report();
+    let json = report.to_json().unwrap();
+    assert_eq!(JsonReport::from_json(&json).unwrap(), report);
+    for escaped in [r"\u001b", r"\u007f", r"\u009b", r"\u202e", r"\u2067"] {
+        assert!(json.contains(escaped), "missing {escaped}");
     }
-    let html = JsonReport::from_json(&wire.to_string()).unwrap().to_html();
-
-    let escaped = "&lt;/style&gt;&lt;script src=&quot;https://invalid.example/probe&quot;&gt;&lt;/script&gt;&lt;a href=&#39;javascript:alert(1)&#39;&gt;&amp;";
-    for index in 0..fields.len() {
-        assert!(html.contains(&format!("marker-{index}:{escaped}")));
+    let html = report.to_html();
+    for escaped in [
+        r"\u{001b}",
+        r"\u{007f}",
+        r"\u{009b}",
+        r"\u{202e}",
+        r"\u{2067}",
+    ] {
+        assert!(html.contains(escaped), "missing {escaped}");
     }
-    assert!(!html.contains("<script"));
-    assert!(!html.contains("<a href='javascript:"));
+    for output in [&html, &json] {
+        assert!(!output.contains(['\x1b', '\x7f', '\u{009b}', '\u{202e}', '\u{2067}']));
+        assert!(output.contains("東京 café"));
+    }
+    let prefix = "&lt;/script&gt;&lt;/style&gt;&lt;script&gt;";
+    for index in 0..HOSTILE_FIELDS.len() {
+        assert!(html.contains(&format!("marker-{index}:{prefix}")));
+    }
     assert!(html.contains("default-src 'none'"));
     assert!(html.contains("<style>"));
-    assert!(
-        html.split("href=\"")
-            .skip(1)
-            .all(|attribute| attribute.starts_with('#'))
-    );
-    assert!(!html.contains("<link"));
+    assert_inert_markup(&html);
 }
+
+#[test]
+#[ignore = "requires LAKEVITALS_TEST_CHROME to point to a Chromium executable"]
+fn chromium_parses_hostile_report_text_as_inert_content() {
+    let chrome = env::var_os("LAKEVITALS_TEST_CHROME").expect("set LAKEVITALS_TEST_CHROME");
+    let temp = tempfile::tempdir().unwrap();
+    let file = temp.path().join("hostile.html");
+    fs::write(&file, hostile_report().to_html()).unwrap();
+
+    let output = Command::new(chrome)
+        .args([
+            "--headless",
+            "--no-first-run",
+            "--disable-background-networking",
+            "--no-proxy-server",
+            "--host-resolver-rules=MAP * ~NOTFOUND",
+            "--dump-dom",
+        ])
+        .arg(format!(
+            "--user-data-dir={}",
+            temp.path().join("profile").display()
+        ))
+        .arg(url::Url::from_file_path(file).unwrap().as_str())
+        .output()
+        .expect("launch the configured Chromium executable");
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let dom = String::from_utf8(output.stdout).unwrap();
+    assert!(dom.contains("<title>LakeVitals | Assessment report</title>"));
+    assert!(dom.contains("marker-0:&lt;/script&gt;&lt;/style&gt;&lt;script&gt;"));
+    assert!(dom.contains("東京 café"));
+    assert_inert_markup(&dom);
+}
+
+fn assert_inert_markup(markup: &str) {
+    for active in [
+        "<script",
+        "<img",
+        "<iframe",
+        "<link",
+        r#" data-report-probe="ran""#,
+    ] {
+        assert!(
+            !markup.contains(active),
+            "unexpected active markup {active}"
+        );
+    }
+    let mut links = markup.split("href=\"").skip(1).peekable();
+    assert!(links.peek().is_some());
+    assert!(links.all(|attribute| attribute.starts_with('#')));
+}
+
+const HOSTILE_FIELDS: &[&str] = &[
+    "/tool_version",
+    "/tables/0/identity/table_id",
+    "/tables/0/identity/source_id",
+    "/tables/0/snapshot/revision",
+    "/tables/0/snapshot/adapter_version",
+    "/tables/0/checks/0/context/rule_id",
+    "/tables/0/checks/0/context/policy_revision",
+    "/tables/0/checks/0/evidence/0/metric",
+    "/tables/0/checks/0/findings/0/observation",
+    "/tables/0/checks/0/findings/0/likely_impact",
+    "/tables/0/checks/0/findings/0/recommendation",
+    "/tables/0/checks/0/findings/0/limitations/0",
+    "/tables/0/checks/0/findings/0/thresholds/0/metric",
+    "/tables/2/skipped_checks/0/policy_id",
+];
+
+fn hostile_report() -> JsonReport {
+    let mut wire: Value = serde_json::from_str(&mixed_report().to_json().unwrap()).unwrap();
+    let payload = concat!(
+        r#"</script></style><script>document.documentElement.dataset.reportProbe='ran'</script>"#,
+        r#"<img src='data:,' onerror="document.documentElement.dataset.reportProbe='ran'">"#,
+        r#"<a href='javascript:void(0)'><iframe src='https://example.invalid/fixture'></iframe>&"#,
+        "\x1b[31m\x7f\u{009b}\u{202e}\u{2067}東京 café"
+    );
+    for (index, field) in HOSTILE_FIELDS.iter().enumerate() {
+        *wire.pointer_mut(field).unwrap() = json!(format!("marker-{index}:{payload}"));
+    }
+    JsonReport::from_json(&wire.to_string()).unwrap()
+}
+use std::{env, fs, process::Command};

@@ -2,7 +2,7 @@ use std::fmt;
 
 use super::super::{
     Provenance, ReportComparison, ReportFormat, ReportMetric, ReportOutcome, ReportReason,
-    ReportRuleError, ReportSeverity, ReportUnavailable, SourceErrorCode, UnavailableCode,
+    ReportRuleError, ReportSeverity, ReportUnavailable, UnavailableCode,
 };
 
 pub(super) fn outcome(value: ReportOutcome) -> (&'static str, &'static str) {
@@ -28,16 +28,6 @@ pub(super) fn format(value: ReportFormat) -> &'static str {
         ReportFormat::Delta => "Delta Lake",
         ReportFormat::Iceberg => "Apache Iceberg",
         ReportFormat::Other => "Other format",
-    }
-}
-
-pub(super) fn source_error(value: SourceErrorCode) -> &'static str {
-    match value {
-        SourceErrorCode::AccessDenied => "Source metadata access was denied.",
-        SourceErrorCode::NotFound => "The source table could not be found.",
-        SourceErrorCode::InvalidTable => "The source metadata is invalid or incomplete.",
-        SourceErrorCode::UnsupportedFeature => "The source uses an unsupported table feature.",
-        SourceErrorCode::Io => "The source metadata could not be read.",
     }
 }
 

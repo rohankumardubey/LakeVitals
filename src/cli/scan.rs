@@ -7,11 +7,8 @@ use std::{
 use lakevitals::{
     config::{ConfigError, ScanConfig, TableSource},
     diagnostics::{DiagnosticRun, DiagnosticRunner},
-    model::{
-        NormalizedSnapshot, ScanError, ScanErrorKind, TableAssessment, TableFormat, TableIdentity,
-        UnixMillis,
-    },
-    report::{JsonReport, ReportError, ReportTarget},
+    model::{NormalizedSnapshot, ScanError, TableFormat, TableIdentity, UnixMillis},
+    report::{JsonReport, ReportError, ReportTable, ReportTarget},
     sources::delta::LocalDeltaReader,
     summary::AssessmentSummary,
 };
@@ -108,7 +105,11 @@ pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
         reader.read_snapshot(path, time)
     });
     let summary = AssessmentSummary::from_run(&run);
-    let targets = vec![ReportTarget::new("local-delta"); run.tables.len()];
+    let targets: Vec<_> = config
+        .tables()
+        .iter()
+        .map(|table| ReportTarget::new("local-delta").with_table_alias(table.id()))
+        .collect();
     let report = JsonReport::from_summary(&summary, &targets).map_err(ScanFailure::Report)?;
     let staged = destinations
         .iter()
@@ -127,7 +128,7 @@ pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
         file.publish().map_err(ScanFailure::Destination)?;
         println!("{} report written.", format.label());
     }
-    Ok(print_result(&summary))
+    Ok(print_result(&report))
 }
 
 fn validate_distinct(destinations: &[(Format, Destination<'_>)]) -> Result<(), ScanFailure> {
@@ -168,34 +169,32 @@ fn assess(
     DiagnosticRun::new(assessed_at, tables)
 }
 
-fn print_result(summary: &AssessmentSummary<'_>) -> Status {
-    for (index, table) in summary.run().tables.iter().enumerate() {
-        if let TableAssessment::Failed { error, .. } = table {
-            let reason = match error.kind {
-                ScanErrorKind::AccessDenied => "access denied",
-                ScanErrorKind::NotFound => "source not found",
-                ScanErrorKind::InvalidTable => "invalid or incomplete Delta metadata",
-                ScanErrorKind::UnsupportedFeature => "unsupported Delta feature",
-                ScanErrorKind::Io => "metadata read failed",
-            };
-            eprintln!("Table {}: {reason}.", index + 1);
+fn print_result(report: &JsonReport) -> Status {
+    for (index, table) in report.tables().iter().enumerate() {
+        if let ReportTable::SourceFailed {
+            identity, error, ..
+        } = table
+        {
+            let alias = identity.table_id.as_deref().unwrap_or("ID withheld");
+            eprintln!("Table {} ({alias}): {}", index + 1, error.message());
         }
     }
 
-    let tables = summary.table_counts();
-    let checks = summary.check_counts();
-    let findings = summary.prioritized_findings().len();
+    let summary = report.summary();
+    let tables = &summary.tables;
+    let checks = &summary.checks;
+    let findings = summary.prioritized_findings.len();
     println!(
         "Tables loaded: {}/{}. Checks completed: {}/{}. Findings: {findings}.",
-        tables.loaded,
-        tables.requested(),
-        checks.completed(),
-        checks.selected(),
+        tables.loaded.0, tables.requested.0, checks.completed.0, checks.selected.0,
     );
-    if tables.failed > 0 || checks.completed() < checks.selected() {
+    if tables.failed.0 > 0 || checks.completed.0 < checks.selected.0 {
         eprintln!(
             "Assessment incomplete. Partial: {}. Not assessed: {}. Errors: {}. Skipped after source failures: {}.",
-            checks.partial, checks.not_assessed, checks.errors, checks.skipped_source_failure,
+            checks.partial.0,
+            checks.not_assessed.0,
+            checks.errors.0,
+            checks.skipped_source_failure.0,
         );
         Status::Incomplete
     } else if findings > 0 {

@@ -5,6 +5,7 @@
 pub mod checks;
 pub mod config;
 pub mod diagnostics;
+mod disclosure;
 pub mod model;
 pub mod report;
 pub mod sources;

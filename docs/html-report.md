@@ -35,3 +35,5 @@ the shared projection, including the bounded inventory data and redaction
 rules. Report values appear as escaped text. All links point to section or
 check IDs built from report positions. HTML enforces a restrictive content
 security policy in addition to the escaping boundary.
+See the [output disclosure policy](output-disclosure.md) for public identifiers,
+withheld fields, and imported report behavior.

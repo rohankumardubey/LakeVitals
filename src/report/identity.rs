@@ -1,14 +1,18 @@
 use serde::{Deserialize, Serialize};
 
-use crate::model::{SnapshotIdentity, TableFormat, TableIdentity};
+use crate::{
+    disclosure::{MAX_PUBLIC_LABEL_BYTES, is_public_label, public_label},
+    model::{SnapshotIdentity, TableFormat, TableIdentity},
+};
 
 use super::Integer;
 
-/// Public alias for a source instance. Callers must supply a non-secret label
-/// independent of connection details, especially when reusing one adapter.
+/// Public identity for a report table. Select a non-secret source ID and use
+/// a table alias if the adapter's table ID has not been classified as public.
 #[derive(Debug, Clone, Copy)]
 pub struct ReportTarget<'a> {
     pub(super) source_id: &'a str,
+    table_alias: Option<&'a str>,
     pub(super) snapshot: Option<&'a crate::model::NormalizedSnapshot>,
 }
 
@@ -16,8 +20,16 @@ impl<'a> ReportTarget<'a> {
     pub fn new(source_id: &'a str) -> Self {
         Self {
             source_id,
+            table_alias: None,
             snapshot: None,
         }
+    }
+
+    /// Use a caller-classified public alias instead of the adapter's table ID.
+    /// Invalid aliases are withheld without falling back to the underlying ID.
+    pub fn with_table_alias(mut self, alias: &'a str) -> Self {
+        self.table_alias = Some(alias);
+        self
     }
 
     /// Include normalized schema for a matching loaded snapshot. The caller
@@ -38,10 +50,10 @@ pub struct ReportIdentity {
 }
 
 impl ReportIdentity {
-    pub(super) fn project(source_id: &str, table: &TableIdentity) -> Self {
+    pub(super) fn project(target: &ReportTarget<'_>, table: &TableIdentity) -> Self {
         Self {
-            source_id: source_id.into(),
-            table_id: public_label(&table.id),
+            source_id: target.source_id.into(),
+            table_id: public_label(target.table_alias.unwrap_or(&table.id)),
             format: match table.format {
                 TableFormat::Delta => ReportFormat::Delta,
                 TableFormat::Iceberg => ReportFormat::Iceberg,
@@ -79,26 +91,13 @@ impl From<&SnapshotIdentity> for ReportRevision {
     }
 }
 
-// Reject raw paths, URLs, credential assignments and control characters.
-// Callers/adapters still own classification of opaque, syntactically safe IDs.
-pub(super) fn is_public_label(value: &str) -> bool {
-    !value.is_empty()
-        && value.len() <= 256
-        && value
-            .bytes()
-            .all(|byte| byte.is_ascii_alphanumeric() || b"._-".contains(&byte))
-        && value.bytes().any(|byte| byte.is_ascii_alphanumeric())
-}
-
-pub(super) fn public_label(value: &str) -> Option<String> {
-    is_public_label(value).then(|| value.to_owned())
-}
-
 fn public_version(value: &str) -> Option<String> {
     // Adapter versions may include a SemVer build suffix, such as a kernel version.
     let valid = match value.split_once('+') {
         Some((version, build)) => {
-            value.len() <= 256 && is_public_label(version) && is_public_label(build)
+            value.len() <= MAX_PUBLIC_LABEL_BYTES
+                && is_public_label(version)
+                && is_public_label(build)
         }
         None => is_public_label(value),
     };

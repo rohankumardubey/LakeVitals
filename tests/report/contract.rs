@@ -4,8 +4,8 @@ use lakevitals::{
     checks::recency::RecencyPolicy,
     diagnostics::{DiagnosticInput, DiagnosticRunner, RulePolicies},
     model::{
-        DataType, Metadata, ScanError, ScanErrorKind, SchemaField, Severity, UnavailableMetadata,
-        UnavailableReason, UnixMillis,
+        DataType, Metadata, ScanError, ScanErrorKind, SchemaField, Severity, TableAssessment,
+        UnavailableMetadata, UnavailableReason, UnixMillis,
     },
     report::{
         Integer, JsonReport, Provenance, ReportError, ReportMetadata, ReportReason, ReportTable,
@@ -302,6 +302,62 @@ fn export_omits_raw_metadata_text_and_locations_but_keeps_typed_coverage() {
             .unwrap_err();
     assert_eq!(failure, ReportError::InvalidSourceId { table_index: 0 });
     assert!(!failure.to_string().contains(PRIVATE));
+}
+
+#[test]
+fn selected_aliases_and_typed_source_errors_replace_unclassified_fields() {
+    let mut run = mixed_run();
+    let [
+        TableAssessment::Assessed { snapshot, .. },
+        _,
+        TableAssessment::Failed {
+            table,
+            error,
+            skipped_checks,
+        },
+    ] = run.tables.as_mut_slice()
+    else {
+        panic!("expected a mixed assessment");
+    };
+    snapshot.table.id = PRIVATE.into();
+    table.id = PRIVATE.into();
+    error.message = format!("https://example.invalid/?token={PRIVATE}\x1b[31m");
+    skipped_checks[0].policy.id = format!("token={PRIVATE}");
+    skipped_checks[1]
+        .policy
+        .revision
+        .push_str(&format!(";token={PRIVATE}"));
+    let report = JsonReport::from_summary(
+        &AssessmentSummary::from_run(&run),
+        &[
+            ReportTarget::new("source-a").with_table_alias("public-orders"),
+            ReportTarget::new("source-a"),
+            ReportTarget::new("source-b").with_table_alias(&format!("token={PRIVATE}")),
+        ],
+    )
+    .unwrap();
+    let json = report.to_json().unwrap();
+    let html = report.to_html();
+    for output in [&json, &html] {
+        assert!(output.contains("public-orders"));
+        assert!(
+            !output.contains(PRIVATE),
+            "invalid aliases must not fall back"
+        );
+    }
+    let wire: Value = serde_json::from_str(&json).unwrap();
+    assert_eq!(wire["tables"][2]["identity"]["table_id"], Value::Null);
+    assert_eq!(wire["tables"][2]["error"], "access_denied");
+    assert_eq!(
+        wire["tables"][2]["skipped_checks"][0]["policy_id"],
+        Value::Null
+    );
+    assert_eq!(
+        wire["tables"][2]["skipped_checks"][1]["policy_revision"],
+        Value::Null
+    );
+    assert_eq!(report.summary(), mixed_report().summary());
+    assert!(html.contains("Source metadata access was denied."));
 }
 
 #[test]

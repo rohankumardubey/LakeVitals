@@ -2,7 +2,6 @@
 
 mod support;
 
-use lakevitals::sources::delta::LocalDeltaReader;
 use std::env;
 use std::path::Path;
 use std::process::ExitCode;
@@ -20,10 +19,9 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    match LocalDeltaReader::new().read_snapshot(Path::new(path), now) {
+    match support::read_local_snapshot(Path::new(path), now) {
         Ok(snapshot) => {
-            println!("Table: {}", snapshot.identity.table.id.escape_debug());
-            println!("Delta version: {}", snapshot.identity.revision);
+            support::print_revision(&snapshot.identity);
             if let Some(schema) = snapshot.metadata.schema.complete_value() {
                 println!("Schema fields: {}", schema.len());
             }

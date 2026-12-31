@@ -113,9 +113,9 @@ cargo run --locked --example check_partitions -- \
 
 This example uses a 1,024-byte tiny cutoff, a minimum tiny-partition share of 1/2,
 at least two partitions, and a largest-partition byte share of at least 3/4.
-Use `files` to assess file concentration instead. The profile includes composite
-partition keys, per-group file/byte totals and distributions. Incomplete evidence
-stays partial; unpartitioned tables and insufficient samples remain not assessed.
+Use `files` to assess file concentration instead. The example prints the
+observed partition count and aggregate evidence. Incomplete evidence stays
+partial. Unpartitioned tables and insufficient samples remain not assessed.
 These are demonstration thresholds. Layout concentration does not prove workload
 skew or query latency. See the [partition semantics](docs/decisions/0006-partition-layout-diagnostics.md).
 

@@ -2,7 +2,9 @@ use std::path::Path;
 
 use serde_json::{Value, json};
 
-use super::{LocalDeltaReader, ScanConfig, TableAssessment, UnixMillis, assess};
+use lakevitals::model::TableAssessment;
+
+use super::{LocalDeltaReader, ScanConfig, UnixMillis, assess};
 
 #[test]
 fn each_source_loads_once_in_request_order_with_one_assessment_instant() {

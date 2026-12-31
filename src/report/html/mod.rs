@@ -4,6 +4,8 @@ mod tables;
 
 use std::fmt::{self, Write};
 
+use crate::disclosure::is_display_control;
+
 use super::JsonReport;
 
 const STYLES: &str = include_str!("report.css");
@@ -22,6 +24,12 @@ impl fmt::Display for Text<'_> {
                 '>' => "&gt;",
                 '"' => "&quot;",
                 '\'' => "&#39;",
+                _ if is_display_control(ch) => {
+                    out.write_str(&self.0[start..index])?;
+                    write!(out, "\\u{{{:04x}}}", u32::from(ch))?;
+                    start = index + ch.len_utf8();
+                    continue;
+                }
                 _ => continue,
             };
             out.write_str(&self.0[start..index])?;
