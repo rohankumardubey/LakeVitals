@@ -50,7 +50,8 @@ The config module validates versioned JSON for explicit inputs, rule policies
 and output destinations. A shared runner evaluates selected rules over supplied
 snapshots and preserves per-rule failures. A shared summary reports coverage
 counts and ranks findings from those results. The report module exports
-versioned JSON in memory. The CLI writes JSON reports. HTML reports are planned.
+versioned JSON or renders standalone HTML from the same data. The CLI writes
+the selected report formats.
 
 The long-term product goal is to discover/list and assess lakehouses across
 platforms, including Databricks and self-managed environments. Local Delta Lake

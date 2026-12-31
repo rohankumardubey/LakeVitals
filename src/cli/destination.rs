@@ -23,7 +23,7 @@ impl fmt::Display for DestinationError {
         match self {
             Self::Unsafe(message) => out.write_str(message),
             Self::Exists => out
-                .write_str("The JSON destination exists. Choose another file or use --overwrite."),
+                .write_str("A report destination exists. Choose another file or use --overwrite."),
             Self::Io(action, kind) => write!(out, "Could not {action} ({kind})."),
         }
     }
@@ -66,7 +66,15 @@ impl<'a> Destination<'a> {
         })
     }
 
-    pub fn publish(&self, json: &str) -> Result<(), DestinationError> {
+    pub fn aliases(&self, other: &Self) -> bool {
+        self.resolved
+            .as_os_str()
+            .as_encoded_bytes()
+            .eq_ignore_ascii_case(other.resolved.as_os_str().as_encoded_bytes())
+            || same_existing_file(&self.resolved, &other.resolved)
+    }
+
+    pub fn stage(&self, contents: &str) -> Result<StagedReport<'_, 'a>, DestinationError> {
         self.recheck()?;
         let parent = self
             .resolved
@@ -75,24 +83,15 @@ impl<'a> Destination<'a> {
         let mut staged = tempfile::Builder::new()
             .prefix(".lakevitals-")
             .tempfile_in(parent)
-            .map_err(|error| io_error("stage the JSON report in the output directory", &error))?;
+            .map_err(|error| io_error("stage the report in the output directory", &error))?;
         staged
             .as_file_mut()
-            .write_all(json.as_bytes())
+            .write_all(contents.as_bytes())
             .and_then(|()| staged.as_file().sync_all())
-            .map_err(|error| io_error("write the staged JSON report", &error))?;
-        self.recheck()?;
-        let result = if self.overwrite {
-            staged.persist(&self.resolved)
-        } else {
-            staged.persist_noclobber(&self.resolved)
-        };
-        result.map(|_| ()).map_err(|error| {
-            if !self.overwrite && error.error.kind() == io::ErrorKind::AlreadyExists {
-                DestinationError::Exists
-            } else {
-                io_error("publish the JSON report", &error.error)
-            }
+            .map_err(|error| io_error("write the staged report", &error))?;
+        Ok(StagedReport {
+            destination: self,
+            file: staged,
         })
     }
 
@@ -104,6 +103,48 @@ impl<'a> Destination<'a> {
             ));
         }
         Ok(())
+    }
+}
+
+#[cfg(unix)]
+fn same_existing_file(left: &Path, right: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+
+    match (fs::metadata(left), fs::metadata(right)) {
+        (Ok(left), Ok(right)) => (left.dev(), left.ino()) == (right.dev(), right.ino()),
+        _ => false,
+    }
+}
+
+#[cfg(not(unix))]
+fn same_existing_file(left: &Path, right: &Path) -> bool {
+    match (fs::canonicalize(left), fs::canonicalize(right)) {
+        (Ok(left), Ok(right)) => left == right,
+        _ => false,
+    }
+}
+
+pub(super) struct StagedReport<'plan, 'config> {
+    destination: &'plan Destination<'config>,
+    file: tempfile::NamedTempFile,
+}
+
+impl StagedReport<'_, '_> {
+    pub fn publish(self) -> Result<(), DestinationError> {
+        let destination = self.destination;
+        destination.recheck()?;
+        let result = if destination.overwrite {
+            self.file.persist(&destination.resolved)
+        } else {
+            self.file.persist_noclobber(&destination.resolved)
+        };
+        result.map(|_| ()).map_err(|error| {
+            if !destination.overwrite && error.error.kind() == io::ErrorKind::AlreadyExists {
+                DestinationError::Exists
+            } else {
+                io_error("publish the report", &error.error)
+            }
+        })
     }
 }
 
@@ -136,7 +177,7 @@ fn resolve(
         .map_err(|error| io_error("resolve the configuration file", &error))?;
     if resolved == config_file {
         return Err(DestinationError::Unsafe(
-            "The JSON destination overlaps the configuration file.",
+            "The report destination overlaps the configuration file.",
         ));
     }
 
@@ -148,7 +189,7 @@ fn resolve(
         Ok(info) if info.is_file() => return Err(DestinationError::Exists),
         Ok(_) => {
             return Err(DestinationError::Unsafe(
-                "The JSON destination must be a regular file, without a symbolic link.",
+                "The report destination must be a regular file, without a symbolic link.",
             ));
         }
         Err(error) if error.kind() == io::ErrorKind::NotFound => {}
@@ -193,7 +234,7 @@ fn reject_overlap(
         .any(|output| output.starts_with(source) || source.starts_with(output))
     {
         return Err(DestinationError::Unsafe(
-            "Choose a JSON destination outside source table and log directories.",
+            "Choose a report destination outside source table and log directories.",
         ));
     }
     Ok(())
@@ -204,7 +245,7 @@ fn protect_delta_directories(
     resolved_parent: &Path,
 ) -> Result<(), DestinationError> {
     let overlap = DestinationError::Unsafe(
-        "Choose a JSON destination outside Delta table and log directories.",
+        "Choose a report destination outside Delta table and log directories.",
     );
     for directory in [parent, resolved_parent]
         .into_iter()

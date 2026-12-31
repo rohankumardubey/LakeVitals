@@ -5,6 +5,8 @@ mod metadata;
 
 #[path = "report/contract.rs"]
 mod contract;
+#[path = "report/html.rs"]
+mod html;
 #[path = "report/reader.rs"]
 mod reader;
 #[path = "report/support.rs"]

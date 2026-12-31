@@ -70,7 +70,7 @@ fn an_unwritable_parent_does_not_publish_or_leave_staged_files() {
     fs::set_permissions(&reports, original).unwrap();
     if let Some(output) = output {
         code(&output, 4);
-        assert!(String::from_utf8_lossy(&output.stderr).contains("stage the JSON report"));
+        assert!(String::from_utf8_lossy(&output.stderr).contains("stage the report"));
         assert!(names(&reports).is_empty());
         fixture.assert_table_unchanged();
     } else {
