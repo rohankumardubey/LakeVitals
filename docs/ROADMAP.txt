@@ -60,12 +60,13 @@ with safe publication in JSON, HTML, or both and explicit exit codes;
 shared diagnostic disclosure with stable config aliases, typed source errors and
 browser-tested HTML escaping;
 runnable inspection and diagnostic examples; source/check/CLI/contract tests and a
-cross-rule regression matrix; CI guidance.
+cross-rule regression matrix; a validated multi-table synthetic POC with
+independently specified evidence and coverage; CI guidance.
 
 Not implemented: scan history, cloud integrations or a UI.
 
-Next task in contributor pickup order: validate the POC against independently
-specified synthetic assessments (GitHub issue #15).
+Next task in contributor pickup order: document the scan configuration, report
+paths, exit codes and repeatable POC demo (GitHub issue #16).
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -135,7 +136,8 @@ Dependency: validated source reader and health checks from Phases 1 and 2.
 [x] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics
          across the CLI and reports (issue #14).
 [ ] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo.
-[ ] P3.6 Validate an end-to-end report against independently known fixture results.
+[x] P3.6 Validate an end-to-end report against independently known fixture results
+         (issue #15). See docs/poc-validation.md for the acceptance evidence.
 
 Exit criterion: assess a small local collection containing healthy and problematic
 tables. An engineer can trace every finding to its evidence and recommended action.

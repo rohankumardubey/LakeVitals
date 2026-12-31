@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "rules": {
+    "small_files": {
+      "cutoff_bytes": 1024,
+      "minimum_small_files": 2,
+      "basis": "files",
+      "minimum_share": { "numerator": 1, "denominator": 2 },
+      "severity": "info"
+    },
+    "recency": {
+      "expected_cadence_millis": 86400000,
+      "grace_millis": 3600000,
+      "severity": "critical"
+    },
+    "partitions": {
+      "tiny_cutoff_bytes": 1024,
+      "minimum_tiny_share": { "numerator": 1, "denominator": 2 },
+      "minimum_partitions": 2,
+      "imbalance_basis": "bytes",
+      "minimum_imbalance_share": { "numerator": 3, "denominator": 4 },
+      "severity": "warning"
+    }
+  },
+  "output": { "json": "report.json", "html": "report.html" }
+}

@@ -102,6 +102,10 @@ impl ReportReason {
         match detail {
             "Partition-layout checks do not apply to an unpartitioned table" => Self::Unpartitioned,
             "No expected update cadence is configured for this table" => Self::CadenceNotConfigured,
+            "The snapshot commit JSON is not retained; a checkpoint cannot supply commitInfo"
+            | "The snapshot commit does not contain a usable commit timestamp" => {
+                Self::NoCompleteCommitTimestamp
+            }
             // These are prefixes and fixed fragments emitted by the built-in rules.
             // The input itself is never returned, including after a known prefix.
             value
