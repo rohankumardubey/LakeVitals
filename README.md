@@ -62,6 +62,8 @@ The scan writes `reports/demo.json` and `reports/demo.html` and exits with code 
 for the fixture's findings. Open the HTML report directly in a browser.
 See the [scan guide](docs/scan.md) for options and exit codes and
 the [configuration reference](docs/configuration.md) for table and rule settings.
+The [POC validation guide](docs/poc-validation.md) shows how to reproduce and
+inspect a multi-table scan with known outcomes.
 
 Inspect the included synthetic Delta metadata:
 

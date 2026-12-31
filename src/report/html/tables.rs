@@ -164,7 +164,7 @@ fn context(html: &mut String, context: &ReportContext) -> fmt::Result {
 }
 
 fn evidence(html: &mut String, check: &ReportCheck) -> fmt::Result {
-    html.push_str("<table><caption>Measured evidence</caption><thead><tr>+<th scope=\"col\">Metric</th><th scope=\"col\">Value</th>+<th scope=\"col\">Coverage</th><th scope=\"col\">Provenance</th></tr></thead><tbody>");
+    html.push_str("<table><caption>Measured evidence</caption><thead><tr><th scope=\"col\">Metric</th><th scope=\"col\">Value</th><th scope=\"col\">Coverage</th><th scope=\"col\">Provenance</th></tr></thead><tbody>");
     for item in &check.evidence {
         write!(
             html,

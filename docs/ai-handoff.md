@@ -48,6 +48,8 @@ publication in JSON, HTML, or both. The standalone HTML report uses the same
 report data. See the [scan reference](scan.md) and [HTML report guide](html-report.md).
 The [output disclosure policy](output-disclosure.md) documents the public
 identifiers, source failures, and escaping rules shared by reports and the CLI.
+The [POC validation guide](poc-validation.md) records the independent
+multi-table fixture expectations and how to rerun the acceptance test.
 
 Not implemented: scan history, cloud access, or a live UI.
 
