@@ -3,7 +3,8 @@
 The report module projects an existing diagnostic run and its shared summary
 into a versioned JSON document. Both export and reading operate in memory.
 `JsonReport::to_json` returns the document as UTF-8 text with a trailing line feed.
-A caller chooses where to put it.
+A caller chooses where to put it. The [scan command](scan.md) publishes this
+document to the configured destination.
 
 ```rust
 use lakevitals::{

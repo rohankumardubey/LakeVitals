@@ -43,7 +43,11 @@ The library exports and reads versioned JSON with the shared summary and typed
 report data. See the [JSON report contract](json-report.md) for wire types,
 compatibility and redaction. Source aliases are supplied by the caller.
 
-Not implemented: the main CLI scan command, HTML reports, cloud access or a UI.
+The configured scan command connects config, the local reader, diagnostics and
+JSON publication. See the [scan reference](scan.md) for exit codes and
+destination behavior.
+
+Not implemented: HTML reports, cloud access or a UI.
 
 The source boundary and dependency decisions are documented in
 `docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern

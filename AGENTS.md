@@ -40,8 +40,8 @@ edition labels out of the header; describe development status in the overview.
 
 Build a lightweight lakehouse assessment CLI in Rust. Read README.md for the
 public overview, `docs/ROADMAP.txt` for tasks and `docs/architecture.md` for
-boundaries. The CLI supports help/version. The library provides internal
-metadata/assessment contracts and a bounded local Delta metadata reader, with a
+boundaries. The CLI supports help, version and configured local scans. The library
+provides internal metadata/assessment contracts and a bounded local Delta metadata reader, with a
 runnable inspection example. The checks library evaluates explicit small-file,
 update-recency and partition-layout policies over normalized metadata. Recency
 uses explicit cadence and caller-supplied assessment time. Partition rules
@@ -50,7 +50,7 @@ The config module validates versioned JSON for explicit inputs, rule policies
 and output destinations. A shared runner evaluates selected rules over supplied
 snapshots and preserves per-rule failures. A shared summary reports coverage
 counts and ranks findings from those results. The report module exports
-versioned JSON in memory. CLI scan orchestration and HTML reports are planned.
+versioned JSON in memory. The CLI writes JSON reports. HTML reports are planned.
 
 The long-term product goal is to discover/list and assess lakehouses across
 platforms, including Databricks and self-managed environments. Local Delta Lake

@@ -54,16 +54,15 @@ for explicit local tables, typed rule policies and optional output destinations;
 a common diagnostic runner with typed rule details, isolated failures and
 selected checks skipped after source failures; shared assessment summaries with
 explicit coverage denominators and deterministic finding priority; a versioned
-JSON report reader and writer with bounded details and optional schema; runnable
-inspection and diagnostic examples; source/check/CLI/contract tests and a
+JSON report reader and writer with bounded details and optional schema; a
+configured scan command with safe JSON publication and explicit exit codes;
+runnable inspection and diagnostic examples; source/check/CLI/contract tests and a
 cross-rule regression matrix; CI guidance.
 
-Not implemented: the main CLI scan command, HTML reports, scan history, cloud
-integrations or a UI.
+Not implemented: HTML reports, scan history, cloud integrations or a UI.
 
-Next task in contributor pickup order: the configured scan command (GitHub issue
-#12). Connect validated config, source loading, diagnostic execution and JSON
-export over explicitly selected local tables.
+Next task in contributor pickup order: self-contained HTML reports (GitHub issue
+#13). Render the same assessment and shared coverage used by JSON.
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -123,13 +122,13 @@ PHASE 3: USABLE POC
 -------------------
 Dependency: validated source reader and health checks from Phases 1 and 2.
 
-[ ] P3.1 Add a scan command and a documented configuration format.
-         Versioned config loading is verified (issue #7). The scan command remains.
+[x] P3.1 Add a scan command and a documented configuration format.
+         Verified versioned config (issue #7) and configured local scans (issue #12).
 [ ] P3.2 Produce versioned JSON and self-contained HTML from the same assessment.
          The versioned JSON library contract is verified (issue #11). HTML remains.
 [ ] P3.3 Display tables assessed, skipped checks, errors and prioritized findings.
-         Shared counts and finding order are verified (issue #9) and included
-         in JSON reports (issue #11). CLI and HTML presentation remain.
+         The CLI prints coverage and source errors (issue #12). Shared counts
+         and finding order are included in JSON (issue #11). HTML remains.
 [ ] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics.
 [ ] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo.
 [ ] P3.6 Validate an end-to-end report against independently known fixture results.
