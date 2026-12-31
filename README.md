@@ -18,9 +18,9 @@ understand why, and choose a sensible next action.
 **Development preview.** The library reads metadata from baseline local Delta
 tables and evaluates small-file, update-recency and partition-layout policies.
 The CLI scans configured local tables and writes
-[versioned JSON reports](docs/json-report.md) with coverage counts and
-prioritized findings. Runnable examples demonstrate the individual diagnostics.
-HTML reports remain planned.
+[versioned JSON](docs/json-report.md) and [standalone HTML](docs/html-report.md)
+reports with coverage counts, prioritized findings, and supporting evidence.
+Runnable examples demonstrate the individual diagnostics.
 There is no supported release or published package today.
 
 ## Design principles
@@ -55,11 +55,12 @@ Scan the included synthetic Delta table:
 
 ```sh
 mkdir -p reports
-cargo run --locked -- scan --config lakevitals.example.json
+cargo run --locked -- scan --config lakevitals.example.json --format both
 ```
 
-The scan writes `reports/demo.json` and exits with code 1 for the fixture's
-findings. See the [scan guide](docs/scan.md) for options and exit codes and
+The scan writes `reports/demo.json` and `reports/demo.html` and exits with code 1
+for the fixture's findings. Open the HTML report directly in a browser.
+See the [scan guide](docs/scan.md) for options and exit codes and
 the [configuration reference](docs/configuration.md) for table and rule settings.
 
 Inspect the included synthetic Delta metadata:

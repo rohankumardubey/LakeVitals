@@ -3,10 +3,10 @@ use std::{ffi::OsString, path::PathBuf};
 pub(super) const HELP: &str = "LakeVitals checks lakehouse table health.
 
 Usage: lakevitals [--help | --version]
-       lakevitals scan --config <file> [--output <file>] [--overwrite]
+       lakevitals scan --config <file> [--format <json|html|both>] [--output <file>] [--overwrite]
 
 Commands:
-  scan           Assess configured local Delta tables and write a JSON report
+  scan           Assess configured local Delta tables and write reports
 
 Options:
   -h, --help     Show help
@@ -15,12 +15,13 @@ Options:
 Run lakevitals scan --help for scan options.";
 
 pub(super) const SCAN_HELP: &str =
-    "Usage: lakevitals scan --config <file> [--output <file>] [--overwrite]
+    "Usage: lakevitals scan --config <file> [--format <json|html|both>] [--output <file>] [--overwrite]
 
 Options:
   --config <file>  Read explicit table paths and policies from a JSON config
-  --output <file>  Override output.json with a path relative to the working directory
-  --overwrite      Replace an existing regular file at the JSON destination
+  --format <type>  Write json (default), html or both
+  --output <file>  Override the selected format's path relative to the working directory
+  --overwrite      Replace existing regular files at the report destinations
   -h, --help       Show scan help
 
 The output directory must already exist. See docs/scan.md for exit codes.";
@@ -35,7 +36,30 @@ pub(super) enum Command {
 pub(super) struct ScanArgs {
     pub config: PathBuf,
     pub output: Option<PathBuf>,
+    pub formats: &'static [Format],
     pub overwrite: bool,
+}
+
+#[derive(Clone, Copy)]
+pub(super) enum Format {
+    Json,
+    Html,
+}
+
+impl Format {
+    pub fn label(self) -> &'static str {
+        match self {
+            Self::Json => "JSON",
+            Self::Html => "HTML",
+        }
+    }
+
+    pub fn config_key(self) -> &'static str {
+        match self {
+            Self::Json => "output.json",
+            Self::Html => "output.html",
+        }
+    }
 }
 
 pub(super) fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command, &'static str> {
@@ -54,6 +78,7 @@ pub(super) fn parse(args: impl IntoIterator<Item = OsString>) -> Result<Command,
 fn scan(args: impl Iterator<Item = OsString>) -> Result<Command, &'static str> {
     let mut config = None;
     let mut output = None;
+    let mut formats = None;
     let mut overwrite = false;
     let mut args = args.peekable();
     if matches!(
@@ -75,13 +100,31 @@ fn scan(args: impl Iterator<Item = OsString>) -> Result<Command, &'static str> {
             Some("--output") if output.is_none() => {
                 output = Some(path(&mut args, "Supply a path after --output.")?);
             }
+            Some("--format") if formats.is_none() => {
+                let value = args.next();
+                let selection: &'static [Format] =
+                    match value.as_deref().and_then(|value| value.to_str()) {
+                        Some("json") => &[Format::Json],
+                        Some("html") => &[Format::Html],
+                        Some("both") => &[Format::Json, Format::Html],
+                        _ => return Err("Supply json, html, or both after --format."),
+                    };
+                formats = Some(selection);
+            }
             Some("--overwrite") if !overwrite => overwrite = true,
             _ => return Err("Unknown or repeated scan argument. Run lakevitals scan --help."),
         }
     }
+    let formats = formats.unwrap_or(&[Format::Json]);
+    if formats.len() > 1 && output.is_some() {
+        return Err(
+            "When using --format both, set output.json and output.html in the configuration.",
+        );
+    }
     Ok(Command::Scan(ScanArgs {
         config: config.ok_or("Supply --config <file>. Run lakevitals scan --help.")?,
         output,
+        formats,
         overwrite,
     }))
 }

@@ -65,8 +65,10 @@ The optional `output` object accepts `json` and `html` filename paths. A missing
 field leaves that destination unspecified. Config validation rejects overlapping
 destinations and paths that lexically overlap a selected table directory.
 The loader never creates directories or writes reports. The scan command uses
-`output.json` or an explicit `--output` override and validates filesystem aliases
-and overwrite behavior before publication. HTML output is reserved.
+`output.json` by default, `output.html` with `--format html`, or both configured
+destinations with `--format both`. A single-format scan can use `--output` to
+override its destination. The CLI validates filesystem aliases and overwrite
+behavior before publication.
 
 ## Library entry points
 

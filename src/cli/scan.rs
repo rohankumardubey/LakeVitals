@@ -17,7 +17,7 @@ use lakevitals::{
 };
 
 use super::{
-    args::ScanArgs,
+    args::{Format, ScanArgs},
     destination::{Destination, DestinationError},
 };
 
@@ -37,7 +37,7 @@ pub(super) enum Status {
 
 pub(super) enum ScanFailure {
     Config(ConfigError),
-    MissingOutput,
+    MissingOutput(Format),
     Destination(DestinationError),
     Clock,
     Report(ReportError),
@@ -47,7 +47,7 @@ impl ScanFailure {
     pub fn exit_code(&self) -> Status {
         match self {
             Self::Config(_)
-            | Self::MissingOutput
+            | Self::MissingOutput(_)
             | Self::Destination(DestinationError::Unsafe(_)) => Status::InvalidInput,
             Self::Clock | Self::Report(_) | Self::Destination(_) => Status::ExecutionFailure,
         }
@@ -58,8 +58,12 @@ impl fmt::Display for ScanFailure {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Config(error) => write!(out, "{error}"),
-            Self::MissingOutput => {
-                out.write_str("Set output.json in the configuration or supply --output <file>.")
+            Self::MissingOutput(format) => {
+                write!(
+                    out,
+                    "Set {} in the configuration or supply --output <file> for a single format.",
+                    format.config_key()
+                )
             }
             Self::Destination(error) => write!(out, "{error}"),
             Self::Clock => {
@@ -72,13 +76,26 @@ impl fmt::Display for ScanFailure {
 
 pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
     let config = ScanConfig::load(&args.config).map_err(ScanFailure::Config)?;
-    let output = args
-        .output
-        .as_deref()
-        .or(config.output().json_path())
-        .ok_or(ScanFailure::MissingOutput)?;
-    let destination = Destination::prepare(output, &args.config, config.tables(), args.overwrite)
-        .map_err(ScanFailure::Destination)?;
+    let destinations = args
+        .formats
+        .iter()
+        .map(|&format| {
+            let configured = match format {
+                Format::Json => config.output().json_path(),
+                Format::Html => config.output().html_path(),
+            };
+            let output = args
+                .output
+                .as_deref()
+                .or(configured)
+                .ok_or(ScanFailure::MissingOutput(format))?;
+            let destination =
+                Destination::prepare(output, &args.config, config.tables(), args.overwrite)
+                    .map_err(ScanFailure::Destination)?;
+            Ok((format, destination))
+        })
+        .collect::<Result<Vec<_>, ScanFailure>>()?;
+    validate_distinct(&destinations)?;
     let assessed_at = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .ok()
@@ -93,11 +110,35 @@ pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
     let summary = AssessmentSummary::from_run(&run);
     let targets = vec![ReportTarget::new("local-delta"); run.tables.len()];
     let report = JsonReport::from_summary(&summary, &targets).map_err(ScanFailure::Report)?;
-    let json = report.to_json().map_err(ScanFailure::Report)?;
-    destination
-        .publish(&json)
-        .map_err(ScanFailure::Destination)?;
+    let staged = destinations
+        .iter()
+        .map(|(format, destination)| {
+            let contents = match format {
+                Format::Json => report.to_json().map_err(ScanFailure::Report)?,
+                Format::Html => report.to_html(),
+            };
+            destination
+                .stage(&contents)
+                .map_err(ScanFailure::Destination)
+        })
+        .collect::<Result<Vec<_>, _>>()?;
+    for (file, format) in staged.into_iter().zip(args.formats) {
+        validate_distinct(&destinations)?;
+        file.publish().map_err(ScanFailure::Destination)?;
+        println!("{} report written.", format.label());
+    }
     Ok(print_result(&summary))
+}
+
+fn validate_distinct(destinations: &[(Format, Destination<'_>)]) -> Result<(), ScanFailure> {
+    if let [(_, first), (_, second)] = destinations
+        && first.aliases(second)
+    {
+        return Err(ScanFailure::Destination(DestinationError::Unsafe(
+            "JSON and HTML must resolve to distinct report destinations.",
+        )));
+    }
+    Ok(())
 }
 
 fn assess(
@@ -145,7 +186,7 @@ fn print_result(summary: &AssessmentSummary<'_>) -> Status {
     let checks = summary.check_counts();
     let findings = summary.prioritized_findings().len();
     println!(
-        "JSON report written. Tables loaded: {}/{}. Checks completed: {}/{}. Findings: {findings}.",
+        "Tables loaded: {}/{}. Checks completed: {}/{}. Findings: {findings}.",
         tables.loaded,
         tables.requested(),
         checks.completed(),

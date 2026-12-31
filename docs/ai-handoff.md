@@ -44,10 +44,10 @@ report data. See the [JSON report contract](json-report.md) for wire types,
 compatibility and redaction. Source aliases are supplied by the caller.
 
 The configured scan command connects config, the local reader, diagnostics and
-JSON publication. See the [scan reference](scan.md) for exit codes and
-destination behavior.
+publication in JSON, HTML, or both. The standalone HTML report uses the same
+report data. See the [scan reference](scan.md) and [HTML report guide](html-report.md).
 
-Not implemented: HTML reports, cloud access or a UI.
+Not implemented: scan history, cloud access, or a live UI.
 
 The source boundary and dependency decisions are documented in
 `docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern

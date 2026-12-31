@@ -27,7 +27,7 @@ fn publication_revalidates_output_directory_after_scan_preflight() {
     fs::remove_file(&alias).unwrap();
     symlink(&source, &alias).unwrap();
     assert!(matches!(
-        destination.publish("{}"),
+        destination.stage("{}").and_then(|staged| staged.publish()),
         Err(DestinationError::Unsafe(_))
     ));
     assert_eq!(fs::read_dir(source).unwrap().count(), 0);

@@ -3,6 +3,7 @@
 mod check;
 mod details;
 mod error;
+mod html;
 mod identity;
 mod schema;
 mod summary;
@@ -108,6 +109,11 @@ impl JsonReport {
         let mut json = serde_json::to_string_pretty(self).map_err(|_| ReportError::Encode)?;
         json.push('\n');
         Ok(json)
+    }
+
+    /// Render this report as a standalone HTML document with embedded styles.
+    pub fn to_html(&self) -> String {
+        html::render(self)
     }
 
     pub fn schema_version(&self) -> u32 {
