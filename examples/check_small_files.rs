@@ -10,7 +10,7 @@ use std::process::ExitCode;
 use lakevitals::checks::ratio::Ratio;
 use lakevitals::checks::small_files::{RatioTrigger, SmallFilePolicy, evaluate_small_files};
 use lakevitals::model::Severity;
-use lakevitals::sources::delta::LocalDeltaReader;
+use lakevitals::report::ReportOutcome;
 
 fn main() -> ExitCode {
     let Some((path, policy)) = arguments() else {
@@ -29,7 +29,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let snapshot = match LocalDeltaReader::new().read_snapshot(&path, now) {
+    let snapshot = match support::read_local_snapshot(&path, now) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             eprintln!("{error}");
@@ -43,10 +43,12 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    println!("Table: {}", result.snapshot.table.id.escape_debug());
-    println!("Delta version: {}", result.snapshot.revision);
+    support::print_revision(&result.snapshot);
     println!("Policy: {}", result.assessment.context().policy.revision);
-    println!("Outcome: {:?}", result.assessment.outcome());
+    println!(
+        "Outcome: {:?}",
+        ReportOutcome::from(result.assessment.outcome())
+    );
     println!("Profile coverage: {:?}", result.profile.coverage());
     if let Some(profile) = result.profile.collected_value() {
         println!(

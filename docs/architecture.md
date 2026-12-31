@@ -184,9 +184,11 @@ latency. Thresholds depend on workload and should be configurable. Update-recenc
 findings require an explicit cadence; an old table can be intentionally static.
 Incomplete statistics must not yield exact row or null-count claims.
 
-Source-derived content is untrusted. HTML reports must escape names, paths,
-comments and other strings. Diagnostics must avoid exposing credentials. Reports
-should make raw locations optional or redacted when sharing would expose details.
+The shared report projection selects public identifiers, preserves typed measures
+and source error categories, and withholds raw locations and diagnostic payloads.
+The terminal uses that projection for source summaries. HTML renders report
+strings as escaped text with generated fragment links. See the
+[output disclosure policy](output-disclosure.md).
 
 ## Common diagnostic execution
 

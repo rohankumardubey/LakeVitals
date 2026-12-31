@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 use lakevitals::checks::recency::{RecencyPolicy, evaluate_update_recency};
 use lakevitals::model::{Severity, UnixMillis};
-use lakevitals::sources::delta::LocalDeltaReader;
+use lakevitals::report::{ReportMetric, ReportOutcome};
 
 fn main() -> ExitCode {
     let Some((path, policy, assessed_at)) = arguments() else {
@@ -28,7 +28,7 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    let snapshot = match LocalDeltaReader::new().read_snapshot(&path, collected_at) {
+    let snapshot = match support::read_local_snapshot(&path, collected_at) {
         Ok(snapshot) => snapshot,
         Err(error) => {
             eprintln!("{error}");
@@ -42,21 +42,23 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    println!("Table: {}", result.snapshot.table.id.escape_debug());
-    println!("Delta version: {}", result.snapshot.revision);
+    support::print_revision(&result.snapshot);
     println!("Policy: {}", result.assessment.context().policy.revision);
     println!("Assessment epoch ms: {}", result.assessed_at.0);
-    println!("Outcome: {:?}", result.assessment.outcome());
+    println!(
+        "Outcome: {:?}",
+        ReportOutcome::from(result.assessment.outcome())
+    );
     println!("Age coverage: {:?}", result.age_millis.coverage());
     if let Some(age) = result.age_millis.complete_value() {
         println!("Commit age ms: {age}");
     }
     for evidence in result.assessment.evidence() {
         println!(
-            "Evidence {}: {:?} ({})",
+            "Evidence {}: {:?} ({:?})",
             evidence.metric,
-            evidence.value,
-            evidence.provenance.escape_debug()
+            evidence.value.collected_value().map(ReportMetric::from),
+            evidence.value.coverage()
         );
     }
     for finding in result.assessment.findings() {

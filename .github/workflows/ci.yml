@@ -26,3 +26,8 @@ jobs:
         run: cargo clippy --all-targets --locked -- -D warnings
       - name: Run tests
         run: cargo test --all-targets --locked
+      - name: Check report escaping in Chrome
+        timeout-minutes: 2
+        env:
+          LAKEVITALS_TEST_CHROME: google-chrome
+        run: cargo test --locked --test report chromium_parses_hostile_report_text_as_inert_content -- --ignored

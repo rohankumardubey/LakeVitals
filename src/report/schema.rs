@@ -1,8 +1,9 @@
 use serde::{Deserialize, Serialize};
 
-use crate::model::{DataType, SchemaField};
-
-use super::identity::public_label;
+use crate::{
+    disclosure::public_label,
+    model::{DataType, SchemaField},
+};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
+use crate::disclosure::is_public_label;
+
 use super::{ConfigError, encode_path, paths, wire::object};
 
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -12,7 +14,7 @@ pub struct TableInput {
 }
 
 impl TableInput {
-    /// Config-scoped identifier, independent of the adapter's table identity.
+    /// Public config-scoped alias, independent of the adapter's table identity.
     pub fn id(&self) -> &str {
         &self.id
     }
@@ -60,7 +62,7 @@ pub(super) fn validate_tables(
     let tables: Vec<_> = files.into_iter().enumerate().map(|(index, file)| {
             let TableFields::LocalDelta { id, path } = file.0;
         if !valid_id(&id) {
-            return Err(ConfigError::table(index, "id", "Start with an ASCII letter or digit and use only ASCII letters, digits, dots, underscores or hyphens"));
+            return Err(ConfigError::table(index, "id", "Use a public alias of at most 256 ASCII characters. Start with a letter or digit and use only letters, digits, dots, underscores or hyphens"));
         }
         let path = paths::resolve(&path, base).map_err(|reason| ConfigError::table(index, "path", reason))?;
         Ok(TableInput { id, source: TableSource::LocalDelta { path } })
@@ -88,8 +90,5 @@ pub(super) fn validate_tables(
 }
 
 fn valid_id(id: &str) -> bool {
-    id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric)
-        && id
-            .bytes()
-            .all(|c| c.is_ascii_alphanumeric() || b"._-".contains(&c))
+    id.as_bytes().first().is_some_and(u8::is_ascii_alphanumeric) && is_public_label(id)
 }

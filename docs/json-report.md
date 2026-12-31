@@ -62,18 +62,16 @@ available logical types, nullability and nested structure.
 
 ## Export and privacy
 
-Export keeps public aliases and well-formed opaque identifiers. Use source IDs,
-table IDs and policy IDs that are safe to share. Paths, connection strings,
-raw source error messages, file paths and partition values are omitted
-from the projection. Provenance is a code, including recognized Delta commit
-fields, with an explicit redacted value for unrecognized text. Missing-data
-reasons retain their category and any recognized explanation. Arbitrary
-adapter text and metric text are redacted. Review column names before opting
-into schema export. Unsafe schema names and type payloads are withheld.
+Configured scans use the public table alias from config for loaded and failed
+tables. Library callers can supply an alias with `ReportTarget::with_table_alias`.
+The shared projection retains typed evidence and error categories and withholds
+raw connection details, source messages and inventory text. Review column names
+before opting into schema export. Unsafe schema names and type payloads are
+withheld. See the [output disclosure policy](output-disclosure.md).
 
-The built-in rules supply diagnostic prose. Readers of external reports
-should treat all strings as untrusted display data. Reading a report is
-format validation and does not apply the export projection to its contents.
+The built-in rules supply diagnostic prose. The JSON writer encodes display
+controls as escapes while preserving the original values on read. Reading an
+external report validates the wire format and retains its content.
 
 ## Compatibility
 

@@ -25,7 +25,7 @@ fn configured_scan_writes_a_complete_healthy_report() {
     assert_eq!(report["summary"]["prioritized_findings"], json!([]));
     let table = &report["tables"][0];
     assert_eq!(table["identity"]["source_id"], "local-delta");
-    assert_eq!(table["identity"]["table_id"], "lakevitals-synthetic-demo");
+    assert_eq!(table["identity"]["table_id"], "demo");
     assert_eq!(table["snapshot"]["revision"], "1");
     assert_eq!(
         table["snapshot"]["adapter_version"],
@@ -75,9 +75,11 @@ fn mixed_source_failures_keep_request_order_and_successful_results_with_sanitize
     let output = fixture.scan(&[]);
     code(&output, 3);
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("Table 2: source not found."));
-    assert!(stderr.contains("Table 3: unsupported Delta feature."));
-    assert!(stderr.contains("Table 4: invalid or incomplete Delta metadata."));
+    assert!(stderr.contains("Table 2 (missing): The source table could not be found."));
+    assert!(
+        stderr.contains("Table 3 (unsupported): The source uses an unsupported table feature.")
+    );
+    assert!(stderr.contains("Table 4 (invalid): The source metadata is invalid or incomplete."));
     assert!(stderr.contains("Skipped after source failures: 9."));
     assert!(!stderr.contains(secret));
     assert!(!fixture.path("not-there").exists());

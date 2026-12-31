@@ -27,10 +27,9 @@ and [HTML report guide](html-report.md).
 
 Select table paths in the config. The command processes them in that order
 with one snapshot load per table and one scan-start timestamp for collection
-and evaluation. JSON uses the `local-delta` source alias for this local
-environment. Failed requests use their config table IDs and preserve the
-selected checks that were skipped. Both formats use the same report data and
-the same check and finding outcomes.
+and evaluation. Both formats use the `local-delta` source alias and the
+configured table ID for every request. Failed requests preserve the selected
+checks that were skipped. Both formats use the same check and finding outcomes.
 
 Each report's parent directory must exist. The command validates source and
 destination paths, including symbolic links, then stages and syncs each report
@@ -54,5 +53,6 @@ A late failure publishing the second file can leave the first in place.
 
 Incomplete coverage takes precedence over findings. If a source fails, the
 report still includes its error and the results from any successfully loaded
-tables. The terminal prints coverage counts and sanitized error messages.
-Read either report format for findings and evidence.
+tables. The terminal prints coverage counts and typed source error messages
+with the same configured aliases. Read either report for findings and evidence.
+See the [output disclosure policy](output-disclosure.md).

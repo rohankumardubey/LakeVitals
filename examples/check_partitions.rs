@@ -10,7 +10,7 @@ use std::process::ExitCode;
 use lakevitals::checks::partitions::{ImbalanceTrigger, PartitionPolicy, evaluate_partitions};
 use lakevitals::checks::ratio::Ratio;
 use lakevitals::model::Severity;
-use lakevitals::sources::delta::LocalDeltaReader;
+use lakevitals::report::{ReportMetric, ReportOutcome};
 
 fn main() -> ExitCode {
     let Some((path, policy)) = arguments() else {
@@ -24,7 +24,7 @@ fn main() -> ExitCode {
     };
     let result = (|| -> Result<_, Box<dyn std::error::Error>> {
         let collected_at = support::collection_time()?;
-        let snapshot = LocalDeltaReader::new().read_snapshot(&path, collected_at)?;
+        let snapshot = support::read_local_snapshot(&path, collected_at)?;
         Ok(evaluate_partitions(&snapshot, &policy)?)
     })();
     let result = match result {
@@ -34,27 +34,24 @@ fn main() -> ExitCode {
             return ExitCode::FAILURE;
         }
     };
-    println!("Table: {}", result.snapshot.table.id.escape_debug());
-    println!("Delta version: {}", result.snapshot.revision);
+    support::print_revision(&result.snapshot);
     println!("Policy: {}", result.assessment.context().policy.revision);
-    println!("Outcome: {:?}", result.assessment.outcome());
+    println!(
+        "Outcome: {:?}",
+        ReportOutcome::from(result.assessment.outcome())
+    );
     println!("Profile coverage: {:?}", result.profile.coverage());
     if let Some(profile) = result.profile.collected_value() {
-        println!("Partition columns: {:?}", profile.columns);
+        println!("Partition column count: {}", profile.columns.len());
         println!("Observed partitions: {}", profile.observed_partition_count);
-        for (key, stats) in &profile.partitions {
-            println!(
-                "Partition {:?}: files={}, measured files={}, measured bytes={}, fully sized={}",
-                key.values,
-                stats.file_count,
-                stats.measured_file_count,
-                stats.measured_bytes,
-                stats.complete_bytes().is_some()
-            );
-        }
     }
     for evidence in result.assessment.evidence() {
-        println!("Evidence {}: {:?}", evidence.metric, evidence.value);
+        println!(
+            "Evidence {}: {:?} ({:?})",
+            evidence.metric,
+            evidence.value.collected_value().map(ReportMetric::from),
+            evidence.value.coverage()
+        );
     }
     for finding in result.assessment.findings() {
         println!("Observation: {}", finding.observation);

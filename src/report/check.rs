@@ -4,15 +4,14 @@ use serde::{Deserialize, Serialize};
 
 use crate::{
     diagnostics::DiagnosticResult,
+    disclosure::public_label,
     model::{
         CheckContext, CheckOutcome, Comparison, ContractError, DiagnosticError, Finding,
         MetricValue, Severity, Threshold,
     },
 };
 
-use super::{
-    Integer, ReportDetails, ReportMetadata, ReportReason, ReportUnavailable, identity::public_label,
-};
+use super::{Integer, ReportDetails, ReportMetadata, ReportReason, ReportUnavailable};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]

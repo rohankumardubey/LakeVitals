@@ -9,6 +9,9 @@ mod html;
 #[path = "cli/publication.rs"]
 mod publication;
 
+#[path = "cli/redaction.rs"]
+mod redaction;
+
 #[path = "cli/support.rs"]
 mod support;
 

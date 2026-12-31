@@ -10,12 +10,14 @@ mod summary;
 mod value;
 
 use std::collections::HashSet;
+use std::fmt::Write as _;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::{
     diagnostics::TableDiagnostics,
+    disclosure::{is_display_control, is_public_label},
     model::{ScanErrorKind, TableAssessment},
     summary::AssessmentSummary,
 };
@@ -104,11 +106,11 @@ impl JsonReport {
         Ok(report)
     }
 
-    /// Pretty JSON in fixed field order, with a trailing line feed.
+    /// Pretty JSON in fixed field order, with a trailing line feed. Unicode
+    /// display controls are encoded as JSON escapes without changing their value.
     pub fn to_json(&self) -> Result<String, ReportError> {
-        let mut json = serde_json::to_string_pretty(self).map_err(|_| ReportError::Encode)?;
-        json.push('\n');
-        Ok(json)
+        let json = serde_json::to_string_pretty(self).map_err(|_| ReportError::Encode)?;
+        Ok(escape_json_controls(json))
     }
 
     /// Render this report as a standalone HTML document with embedded styles.
@@ -169,6 +171,26 @@ impl JsonReport {
     }
 }
 
+fn escape_json_controls(mut json: String) -> String {
+    // Serde already escapes C0 controls in strings. Leave its formatting
+    // whitespace intact and escape display controls that it emits literally.
+    let controls = |ch: char| ch >= '\u{7f}' && is_display_control(ch);
+    if json.contains(controls) {
+        let mut escaped = String::with_capacity(json.len());
+        let mut start = 0;
+        for (index, ch) in json.char_indices().filter(|&(_, ch)| controls(ch)) {
+            escaped.push_str(&json[start..index]);
+            write!(escaped, "\\u{:04x}", u32::from(ch))
+                .expect("formatting into a String is infallible");
+            start = index + ch.len_utf8();
+        }
+        escaped.push_str(&json[start..]);
+        json = escaped;
+    }
+    json.push('\n');
+    json
+}
+
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "status", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ReportTable {
@@ -192,7 +214,7 @@ impl ReportTable {
         target: &ReportTarget<'_>,
         index: usize,
     ) -> Result<Self, ReportError> {
-        if !identity::is_public_label(target.source_id) {
+        if !is_public_label(target.source_id) {
             return Err(ReportError::InvalidSourceId { table_index: index });
         }
         let mismatch = ReportError::SchemaSnapshotMismatch { table_index: index };
@@ -209,7 +231,7 @@ impl ReportTable {
                     None
                 };
                 Ok(Self::Loaded {
-                    identity: ReportIdentity::project(target.source_id, &snapshot.table),
+                    identity: ReportIdentity::project(target, &snapshot.table),
                     snapshot: snapshot.into(),
                     checks: checks.iter().map(Into::into).collect(),
                     schema,
@@ -224,7 +246,7 @@ impl ReportTable {
                     return Err(mismatch);
                 }
                 Ok(Self::SourceFailed {
-                    identity: ReportIdentity::project(target.source_id, table),
+                    identity: ReportIdentity::project(target, table),
                     error: error.kind.into(),
                     skipped_checks: skipped_checks.iter().map(Into::into).collect(),
                 })
@@ -241,6 +263,19 @@ pub enum SourceErrorCode {
     InvalidTable,
     UnsupportedFeature,
     Io,
+}
+
+impl SourceErrorCode {
+    /// Public diagnostic text derived solely from the typed failure category.
+    pub fn message(self) -> &'static str {
+        match self {
+            Self::AccessDenied => "Source metadata access was denied.",
+            Self::NotFound => "The source table could not be found.",
+            Self::InvalidTable => "The source metadata is invalid or incomplete.",
+            Self::UnsupportedFeature => "The source uses an unsupported table feature.",
+            Self::Io => "The source metadata could not be read.",
+        }
+    }
 }
 
 impl From<ScanErrorKind> for SourceErrorCode {

@@ -57,13 +57,15 @@ explicit coverage denominators and deterministic finding priority; a versioned
 JSON report reader and writer with bounded details and optional schema; a
 standalone HTML renderer using the same report data; a configured scan command
 with safe publication in JSON, HTML, or both and explicit exit codes;
+shared diagnostic disclosure with stable config aliases, typed source errors and
+browser-tested HTML escaping;
 runnable inspection and diagnostic examples; source/check/CLI/contract tests and a
 cross-rule regression matrix; CI guidance.
 
 Not implemented: scan history, cloud integrations or a UI.
 
-Next task in contributor pickup order: verify HTML escaping and apply consistent
-diagnostic redaction across outputs (GitHub issue #14).
+Next task in contributor pickup order: validate the POC against independently
+specified synthetic assessments (GitHub issue #15).
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -130,7 +132,8 @@ Dependency: validated source reader and health checks from Phases 1 and 2.
 [x] P3.3 Display tables assessed, skipped checks, errors and prioritized findings.
          The CLI prints coverage and source errors (issue #12). JSON and HTML
          use shared counts and the same prioritized findings.
-[ ] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics.
+[x] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics
+         across the CLI and reports (issue #14).
 [ ] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo.
 [ ] P3.6 Validate an end-to-end report against independently known fixture results.
 
