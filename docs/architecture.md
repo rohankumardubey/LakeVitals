@@ -5,8 +5,8 @@ small-file, update-recency and partition-layout rules are implemented, with
 integration tests and runnable inspection/diagnostic examples. The library
 loads and validates versioned JSON configuration and runs selected rules over
 supplied snapshots. A shared view summarizes coverage and ranks findings.
-The report module reads and writes versioned JSON in memory. CLI scan
-orchestration and HTML rendering remain planned.
+The report module reads and writes versioned JSON in memory. The scan command
+loads configured local tables and publishes the JSON report. HTML rendering remains planned.
 
 The [code quality and architecture standards](../AGENTS.md#code-quality-and-architecture--user-preference)
 apply to every increment. Keep domain boundaries explicit, reuse shared behavior,
@@ -41,7 +41,7 @@ Shared summary + original assessment
 
 | Component | Owns | Does not own |
 | --- | --- | --- |
-| CLI | Arguments, orchestration and exit codes | Source protocol parsing |
+| CLI | Arguments, scan time, source orchestration, safe report publication and exit codes | Source protocol parsing or rule logic |
 | Config | Versioned file parsing, validation, explicit inputs and output preferences | Source access, rule execution or report writing |
 | Source adapter | Compatible snapshot loading and source-specific capability detection | Rule thresholds or report presentation |
 | Model | Normalized evidence, identities, units, versions and missing-data states | Cloud SDK objects |
@@ -204,6 +204,14 @@ denominators and ordering.
 
 The [diagnostic regression matrix](diagnostic-regressions.md) maps the coverage
 and boundary contracts to tests over independently specified synthetic snapshots.
+
+## Configured scan CLI
+
+The scan command loads validated config, captures one timestamp, and calls the
+local reader once per configured table. The runner receives each fixed snapshot
+or source failure, and the report writer uses the shared summary. The CLI owns
+destination validation and report publication. See the [scan decision](decisions/0011-configured-scan.md)
+and [command reference](scan.md).
 
 ## Future decisions
 

@@ -17,11 +17,10 @@ understand why, and choose a sensible next action.
 
 **Development preview.** The library reads metadata from baseline local Delta
 tables and evaluates small-file, update-recency and partition-layout policies.
-Runnable examples demonstrate inspection and diagnostics. A shared library
-runner evaluates configured rules over loaded snapshots. Its summary gives
-coverage counts and prioritizes findings by severity. The library exports
-[versioned JSON reports](docs/json-report.md). The main CLI provides help and
-version output. Scan orchestration and HTML reports remain planned.
+The CLI scans configured local tables and writes
+[versioned JSON reports](docs/json-report.md) with coverage counts and
+prioritized findings. Runnable examples demonstrate the individual diagnostics.
+HTML reports remain planned.
 There is no supported release or published package today.
 
 ## Design principles
@@ -29,7 +28,7 @@ There is no supported release or published package today.
 **Evidence before conclusions.** Findings carry measured values, policy context
 and limitations. Missing metadata stays distinct from a healthy result.
 
-**Read-only assessment.** The planned scanner will inspect table metadata and
+**Read-only assessment.** The scanner inspects table metadata and
 recommend actions. Compaction, cleanup and other table mutations stay outside
 the assessment workflow.
 
@@ -52,10 +51,16 @@ cargo run --locked -- --help
 cargo run --locked -- --version
 ```
 
-These commands exercise the current CLI. A `scan` command is not implemented.
-The repository includes its toolchain configuration and lockfile.
-To load table selections and diagnostic policies from a file in Rust, see the
-[configuration reference](docs/configuration.md).
+Scan the included synthetic Delta table:
+
+```sh
+mkdir -p reports
+cargo run --locked -- scan --config lakevitals.example.json
+```
+
+The scan writes `reports/demo.json` and exits with code 1 for the fixture's
+findings. See the [scan guide](docs/scan.md) for options and exit codes and
+the [configuration reference](docs/configuration.md) for table and rule settings.
 
 Inspect the included synthetic Delta metadata:
 

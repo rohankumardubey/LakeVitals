@@ -1,5 +1,14 @@
 use std::process::Command;
 
+#[path = "cli/scan.rs"]
+mod scan;
+
+#[path = "cli/publication.rs"]
+mod publication;
+
+#[path = "cli/support.rs"]
+mod support;
+
 #[test]
 fn help_describes_the_actual_capability() {
     let output = Command::new(env!("CARGO_BIN_EXE_lakevitals"))
@@ -9,7 +18,7 @@ fn help_describes_the_actual_capability() {
     assert!(output.status.success());
     let stdout = String::from_utf8(output.stdout).expect("help should be UTF-8");
     assert!(stdout.contains("Usage: lakevitals"));
-    assert!(stdout.contains("CLI scanning and reports are planned"));
+    assert!(stdout.contains("lakevitals scan --config"));
 }
 
 #[test]
@@ -26,7 +35,7 @@ fn version_matches_the_package() {
 }
 
 #[test]
-fn unimplemented_scan_fails_instead_of_reporting_success() {
+fn scan_rejects_positional_input_and_reports_usage() {
     let output = Command::new(env!("CARGO_BIN_EXE_lakevitals"))
         .args(["scan", "./example-table"])
         .output()

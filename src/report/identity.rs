@@ -74,7 +74,7 @@ impl From<&SnapshotIdentity> for ReportRevision {
             revision: public_label(&value.revision),
             collected_at_utc_ms: Integer(value.collected_at.0),
             adapter_name: public_label(&value.adapter.name),
-            adapter_version: public_label(&value.adapter.version),
+            adapter_version: public_version(&value.adapter.version),
         }
     }
 }
@@ -92,4 +92,15 @@ pub(super) fn is_public_label(value: &str) -> bool {
 
 pub(super) fn public_label(value: &str) -> Option<String> {
     is_public_label(value).then(|| value.to_owned())
+}
+
+fn public_version(value: &str) -> Option<String> {
+    // Adapter versions may include a SemVer build suffix, such as a kernel version.
+    let valid = match value.split_once('+') {
+        Some((version, build)) => {
+            value.len() <= 256 && is_public_label(version) && is_public_label(build)
+        }
+        None => is_public_label(value),
+    };
+    valid.then(|| value.to_owned())
 }

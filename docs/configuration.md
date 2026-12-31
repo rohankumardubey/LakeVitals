@@ -2,8 +2,7 @@
 
 The [sample config](../lakevitals.example.json) selects the synthetic local Delta
 fixture and enables all three diagnostics. Its thresholds illustrate the format.
-The Rust API currently loads, validates and re-encodes config. Connecting it to a
-scan command and report writers is tracked separately.
+Pass the config to [`lakevitals scan`](scan.md) or load it through the Rust API.
 
 ```rust
 use lakevitals::config::{ConfigError, ScanConfig};
@@ -65,8 +64,9 @@ has no per-table overrides or implicit rule defaults.
 The optional `output` object accepts `json` and `html` filename paths. A missing
 field leaves that destination unspecified. Config validation rejects overlapping
 destinations and paths that lexically overlap a selected table directory.
-The loader never creates directories or writes reports. A future writer must
-check aliases, permissions, source overlap and overwrite behavior before writing.
+The loader never creates directories or writes reports. The scan command uses
+`output.json` or an explicit `--output` override and validates filesystem aliases
+and overwrite behavior before publication. HTML output is reserved.
 
 ## Library entry points
 
