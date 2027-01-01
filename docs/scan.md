@@ -89,6 +89,7 @@ settings and policy units.
 | `--format <type>` | `json` uses `output.json`. `html` uses `output.html`. `both` requires two distinct configured destinations. Omitting the flag selects `json`. |
 | `--output <file>` | For one format, supply the destination if the config omits it or override the configured destination. This flag is unavailable with `both`. |
 | `--overwrite` | Allow replacement of an existing regular report file. Without it, an existing report is a publication failure. |
+| `--history-dir <dir> --run-id <id> --source-id <id>` | Save an immutable named run with a public source identity. Supply all three together. See [local history](history.md). |
 | `--help` | Run `lakevitals scan --help` by itself for scan options. |
 
 Paths inside the config, including table paths, are relative to the config
@@ -156,7 +157,8 @@ before drawing a health conclusion.
 | `4` | A fatal execution or publication failure prevented the scan from completing, such as a missing report directory or an existing report without `--overwrite`. Inspect the terminal error and verify which report files were published. |
 
 An incomplete scan returns `3` even if it has findings. Exit codes `0`, `1`,
-and `3` all indicate the selected reports were written. A zero-finding result
+and `3` indicate the selected reports and any requested history entry were
+written. A zero-finding result
 applies to the configured checks and thresholds. Terminal diagnostics use the
 configured aliases and sanitized source messages. See the
 [output disclosure policy](output-disclosure.md).

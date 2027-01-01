@@ -63,7 +63,9 @@ available logical types, nullability and nested structure.
 ## Export and privacy
 
 Configured scans use the public table alias from config for loaded and failed
-tables. Library callers can supply an alias with `ReportTarget::with_table_alias`.
+tables. When saving [local history](history.md), the public `--source-id` alias
+also appears in the report. Library callers can supply a table alias with
+`ReportTarget::with_table_alias`.
 The shared projection retains typed evidence and error categories and withholds
 raw connection details, source messages and inventory text. Review column names
 before opting into schema export. Unsafe schema names and type payloads are

@@ -7,16 +7,15 @@ use std::{
 use lakevitals::{
     config::{ConfigError, ScanConfig, TableSource},
     diagnostics::{DiagnosticRun, DiagnosticRunner},
+    history::{HistoryError, HistoryStore},
     model::{NormalizedSnapshot, ScanError, TableFormat, TableIdentity, UnixMillis},
+    publication::{Destination, DestinationError},
     report::{JsonReport, ReportError, ReportTable, ReportTarget},
     sources::delta::LocalDeltaReader,
     summary::AssessmentSummary,
 };
 
-use super::{
-    args::{Format, ScanArgs},
-    destination::{Destination, DestinationError},
-};
+use super::args::{Format, ScanArgs};
 
 #[cfg(test)]
 #[path = "scan_tests.rs"]
@@ -38,6 +37,7 @@ pub(super) enum ScanFailure {
     Destination(DestinationError),
     Clock,
     Report(ReportError),
+    History(HistoryError),
 }
 
 impl ScanFailure {
@@ -45,8 +45,12 @@ impl ScanFailure {
         match self {
             Self::Config(_)
             | Self::MissingOutput(_)
+            | Self::Report(ReportError::InvalidSourceId { .. })
+            | Self::History(HistoryError::Destination(DestinationError::Unsafe(_)))
             | Self::Destination(DestinationError::Unsafe(_)) => Status::InvalidInput,
-            Self::Clock | Self::Report(_) | Self::Destination(_) => Status::ExecutionFailure,
+            Self::Clock | Self::Report(_) | Self::Destination(_) | Self::History(_) => {
+                Status::ExecutionFailure
+            }
         }
     }
 }
@@ -67,12 +71,21 @@ impl fmt::Display for ScanFailure {
                 out.write_str("The system clock cannot provide a supported assessment timestamp.")
             }
             Self::Report(error) => write!(out, "{error}"),
+            Self::History(error) => write!(out, "{error}"),
         }
     }
 }
 
 pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
     let config = ScanConfig::load(&args.config).map_err(ScanFailure::Config)?;
+    let source_paths: Vec<_> = config
+        .tables()
+        .iter()
+        .map(|table| {
+            let TableSource::LocalDelta { path } = table.source();
+            path.as_path()
+        })
+        .collect();
     let destinations = args
         .formats
         .iter()
@@ -87,12 +100,30 @@ pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
                 .or(configured)
                 .ok_or(ScanFailure::MissingOutput(format))?;
             let destination =
-                Destination::prepare(output, &args.config, config.tables(), args.overwrite)
+                Destination::prepare(output, Some(&args.config), &source_paths, args.overwrite)
                     .map_err(ScanFailure::Destination)?;
             Ok((format, destination))
         })
         .collect::<Result<Vec<_>, ScanFailure>>()?;
     validate_distinct(&destinations)?;
+    let history = args
+        .history
+        .as_ref()
+        .map(|options| {
+            let store = HistoryStore::open(&options.directory).map_err(ScanFailure::History)?;
+            if destinations
+                .iter()
+                .any(|(_, file)| file.resolved_path().starts_with(store.directory()))
+            {
+                return Err(ScanFailure::Destination(DestinationError::Unsafe(
+                    "Choose report destinations outside the history directory.",
+                )));
+            }
+            store
+                .prepare(options.run_id.clone(), &source_paths)
+                .map_err(ScanFailure::History)
+        })
+        .transpose()?;
     let assessed_at = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .ok()
@@ -105,10 +136,14 @@ pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
         reader.read_snapshot(path, time)
     });
     let summary = AssessmentSummary::from_run(&run);
+    let source_id = args
+        .history
+        .as_ref()
+        .map_or("local-delta", |options| &options.source_id);
     let targets: Vec<_> = config
         .tables()
         .iter()
-        .map(|table| ReportTarget::new("local-delta").with_table_alias(table.id()))
+        .map(|table| ReportTarget::new(source_id).with_table_alias(table.id()))
         .collect();
     let report = JsonReport::from_summary(&summary, &targets).map_err(ScanFailure::Report)?;
     let staged = destinations
@@ -123,10 +158,19 @@ pub(super) fn execute(args: &ScanArgs) -> Result<Status, ScanFailure> {
                 .map_err(ScanFailure::Destination)
         })
         .collect::<Result<Vec<_>, _>>()?;
+    let staged_history = history
+        .as_ref()
+        .map(|run| run.stage(&report))
+        .transpose()
+        .map_err(ScanFailure::History)?;
     for (file, format) in staged.into_iter().zip(args.formats) {
         validate_distinct(&destinations)?;
         file.publish().map_err(ScanFailure::Destination)?;
         println!("{} report written.", format.label());
+    }
+    if let Some(run) = staged_history {
+        run.publish().map_err(ScanFailure::History)?;
+        println!("History run saved.");
     }
     Ok(print_result(&report))
 }

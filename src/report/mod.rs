@@ -25,6 +25,7 @@ use crate::{
 pub use check::*;
 pub use details::*;
 pub use error::ReportError;
+pub(crate) use identity::public_version;
 pub use identity::{ReportFormat, ReportIdentity, ReportRevision, ReportTarget};
 pub use schema::{ReportField, ReportType, Timezone};
 pub use summary::{CheckCoverage, FindingReference, ReportSummary, TableCoverage};

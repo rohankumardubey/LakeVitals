@@ -3,6 +3,8 @@ use std::process::Command;
 #[path = "cli/scan.rs"]
 mod scan;
 
+#[path = "cli/history.rs"]
+mod history;
 #[path = "cli/html.rs"]
 mod html;
 

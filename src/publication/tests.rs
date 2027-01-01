@@ -1,8 +1,5 @@
 use std::{fs, os::unix::fs::symlink};
 
-use lakevitals::config::ScanConfig;
-use serde_json::{Value, json};
-
 use super::{Destination, DestinationError};
 
 #[test]
@@ -14,15 +11,9 @@ fn publication_revalidates_output_directory_after_scan_preflight() {
     fs::create_dir(&source).unwrap();
     fs::create_dir(&output).unwrap();
     symlink(&output, &alias).unwrap();
-    let config_file = root.path().join("scan.json");
-    let mut config: Value =
-        serde_json::from_str(include_str!("../../lakevitals.example.json")).unwrap();
-    config["tables"][0]["path"] = json!("source");
-    fs::write(&config_file, config.to_string()).unwrap();
-    let config = ScanConfig::load(&config_file).unwrap();
     let requested = alias.join("report.json");
-    let destination =
-        Destination::prepare(&requested, &config_file, config.tables(), false).unwrap();
+    let sources = [source.as_path()];
+    let destination = Destination::prepare(&requested, None, &sources, false).unwrap();
 
     fs::remove_file(&alias).unwrap();
     symlink(&source, &alias).unwrap();

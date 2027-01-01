@@ -63,7 +63,7 @@ impl ReportIdentity {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReportFormat {
     Delta,
@@ -86,12 +86,12 @@ impl From<&SnapshotIdentity> for ReportRevision {
             revision: public_label(&value.revision),
             collected_at_utc_ms: Integer(value.collected_at.0),
             adapter_name: public_label(&value.adapter.name),
-            adapter_version: public_version(&value.adapter.version),
+            adapter_version: public_version(&value.adapter.version).map(str::to_owned),
         }
     }
 }
 
-fn public_version(value: &str) -> Option<String> {
+pub(crate) fn public_version(value: &str) -> Option<&str> {
     // Adapter versions may include a SemVer build suffix, such as a kernel version.
     let valid = match value.split_once('+') {
         Some((version, build)) => {
@@ -101,5 +101,5 @@ fn public_version(value: &str) -> Option<String> {
         }
         None => is_public_label(value),
     };
-    valid.then(|| value.to_owned())
+    valid.then_some(value)
 }

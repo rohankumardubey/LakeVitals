@@ -53,7 +53,11 @@ identifiers, source failures, and escaping rules shared by reports and the CLI.
 The [POC validation guide](poc-validation.md) records the independent
 multi-table fixture expectations and how to rerun the acceptance test.
 
-Not implemented: scan history, cloud access, or a live UI.
+The [history guide](history.md) documents immutable local runs and comparison
+scope. The embedded report preserves snapshots, policy context, evidence, and
+optional schema for later comparisons.
+
+Not implemented: cloud access or a live UI.
 
 The source boundary and dependency decisions are documented in
 `docs/decisions/0003-local-delta-kernel-reader.md`. Do not infer support for modern
