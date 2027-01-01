@@ -7,7 +7,7 @@ finding order and exit status intact.
 
 | Field | Default disclosure |
 | --- | --- |
-| Source and table identity | Configured scans use `local-delta` and the public `tables[].id` alias for both loaded and failed tables. The terminal includes the alias in source failure messages. Keep aliases stable across runs and choose them independently of credentials and locations. |
+| Source and table identity | Configured scans use the public `tables[].id` alias for loaded and failed tables. The source ID defaults to `local-delta`. Scans saved to [history](history.md) use the explicit `--source-id` alias. The terminal includes the table alias in failure messages. Choose stable aliases independently of credentials and locations. |
 | Snapshot and policy | Reports retain safe snapshot revisions, adapter labels, rule IDs and versions, and recognized typed policy settings. Source or policy text outside the public field formats is withheld. |
 | Evidence and provenance | Reports keep exact numeric values, coverage, thresholds and bounded aggregates. Recognized provenance and incomplete-evidence reasons are exported as codes. Raw provenance, metric text, comments, partition keys and values, and individual file paths are withheld. |
 | Source and configuration errors | Source errors retain a typed category and public message. Config diagnostics identify trusted field names, entry indexes, and parser line and column. Credentials, connection URLs, file locations, parser payloads, and upstream debug strings and backtraces are omitted. |

@@ -1,3 +1,5 @@
+//! Validate and stage local files for read-only assessments.
+
 use std::{
     collections::HashSet,
     fmt, fs,
@@ -5,18 +7,17 @@ use std::{
     path::{Path, PathBuf},
 };
 
-use lakevitals::config::{TableInput, TableSource};
-
 #[cfg(all(test, unix))]
-#[path = "destination_tests.rs"]
 mod tests;
 
 #[derive(Debug)]
-pub(super) enum DestinationError {
+pub enum DestinationError {
     Unsafe(&'static str),
     Exists,
     Io(&'static str, io::ErrorKind),
 }
+
+impl std::error::Error for DestinationError {}
 
 impl fmt::Display for DestinationError {
     fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
@@ -31,19 +32,19 @@ impl fmt::Display for DestinationError {
 
 /// Validate before loading tables and recheck the resolved path before staging
 /// and publishing. The destination directory must already exist.
-pub(super) struct Destination<'a> {
+pub struct Destination<'a> {
     requested: PathBuf,
     resolved: PathBuf,
-    config: &'a Path,
-    tables: &'a [TableInput],
+    protected_file: Option<&'a Path>,
+    sources: &'a [&'a Path],
     overwrite: bool,
 }
 
 impl<'a> Destination<'a> {
     pub fn prepare(
         path: &Path,
-        config: &'a Path,
-        tables: &'a [TableInput],
+        protected_file: Option<&'a Path>,
+        sources: &'a [&'a Path],
         overwrite: bool,
     ) -> Result<Self, DestinationError> {
         let filename = path
@@ -56,12 +57,12 @@ impl<'a> Destination<'a> {
         }
         let requested = std::path::absolute(path)
             .map_err(|error| io_error("resolve the report path", &error))?;
-        let resolved = resolve(&requested, config, tables, overwrite)?;
+        let resolved = resolve(&requested, protected_file, sources, overwrite)?;
         Ok(Self {
             requested,
             resolved,
-            config,
-            tables,
+            protected_file,
+            sources,
             overwrite,
         })
     }
@@ -74,7 +75,11 @@ impl<'a> Destination<'a> {
             || same_existing_file(&self.resolved, &other.resolved)
     }
 
-    pub fn stage(&self, contents: &str) -> Result<StagedReport<'_, 'a>, DestinationError> {
+    pub fn resolved_path(&self) -> &Path {
+        &self.resolved
+    }
+
+    pub fn stage(&self, contents: &str) -> Result<StagedFile<'_, 'a>, DestinationError> {
         self.recheck()?;
         let parent = self
             .resolved
@@ -89,14 +94,19 @@ impl<'a> Destination<'a> {
             .write_all(contents.as_bytes())
             .and_then(|()| staged.as_file().sync_all())
             .map_err(|error| io_error("write the staged report", &error))?;
-        Ok(StagedReport {
+        Ok(StagedFile {
             destination: self,
             file: staged,
         })
     }
 
     fn recheck(&self) -> Result<(), DestinationError> {
-        let resolved = resolve(&self.requested, self.config, self.tables, self.overwrite)?;
+        let resolved = resolve(
+            &self.requested,
+            self.protected_file,
+            self.sources,
+            self.overwrite,
+        )?;
         if resolved != self.resolved {
             return Err(DestinationError::Unsafe(
                 "The report destination changed during the scan.",
@@ -124,12 +134,12 @@ fn same_existing_file(left: &Path, right: &Path) -> bool {
     }
 }
 
-pub(super) struct StagedReport<'plan, 'config> {
-    destination: &'plan Destination<'config>,
+pub struct StagedFile<'plan, 'sources> {
+    destination: &'plan Destination<'sources>,
     file: tempfile::NamedTempFile,
 }
 
-impl StagedReport<'_, '_> {
+impl StagedFile<'_, '_> {
     pub fn publish(self) -> Result<(), DestinationError> {
         let destination = self.destination;
         destination.recheck()?;
@@ -150,8 +160,8 @@ impl StagedReport<'_, '_> {
 
 fn resolve(
     requested: &Path,
-    config: &Path,
-    tables: &[TableInput],
+    protected_file: Option<&Path>,
+    sources: &[&Path],
     overwrite: bool,
 ) -> Result<PathBuf, DestinationError> {
     let parent = requested
@@ -173,15 +183,17 @@ fn resolve(
         ));
     }
     let resolved = resolved_parent.join(requested.file_name().expect("validated report filename"));
-    let config_file = fs::canonicalize(config)
-        .map_err(|error| io_error("resolve the configuration file", &error))?;
-    if resolved == config_file {
-        return Err(DestinationError::Unsafe(
-            "The report destination overlaps the configuration file.",
-        ));
+    if let Some(protected_file) = protected_file {
+        let protected_file = fs::canonicalize(protected_file)
+            .map_err(|error| io_error("resolve the configuration file", &error))?;
+        if resolved == protected_file {
+            return Err(DestinationError::Unsafe(
+                "The report destination overlaps the configuration file.",
+            ));
+        }
     }
 
-    protect_sources(requested, &resolved, tables)?;
+    protect_sources(requested, &resolved, sources)?;
     protect_delta_directories(parent, &resolved_parent)?;
 
     match fs::symlink_metadata(&resolved) {
@@ -201,11 +213,10 @@ fn resolve(
 fn protect_sources(
     requested: &Path,
     resolved: &Path,
-    tables: &[TableInput],
+    sources: &[&Path],
 ) -> Result<(), DestinationError> {
     let mut resolved_sources = HashSet::new();
-    for table in tables {
-        let TableSource::LocalDelta { path } = table.source();
+    for path in sources {
         reject_overlap(requested, resolved, path)?;
         // A missing or unreadable source belongs in the report as a load
         // failure. Its configured path is still protected above.

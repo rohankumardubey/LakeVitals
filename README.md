@@ -20,6 +20,7 @@ tables and evaluates small-file, update-recency and partition-layout policies.
 The CLI scans configured local tables and writes
 [versioned JSON](docs/json-report.md) and [standalone HTML](docs/html-report.md)
 reports with coverage counts, prioritized findings, and supporting evidence.
+Save local assessment history to compare compatible runs.
 Runnable examples demonstrate the individual diagnostics.
 There is no supported release or published package today.
 
@@ -57,6 +58,7 @@ exits with code `1` because all selected checks completed with findings.
 
 - [Scan guide](docs/scan.md) covers supported sources, configuration examples, report paths, and exit codes.
 - [POC validation](docs/poc-validation.md) reproduces healthy, findings-only, and incomplete scans.
+- [Assessment history](docs/history.md) saves and compares repeat scans.
 - [Diagnostic examples](docs/diagnostic-examples.md) run the metadata reader and checks individually.
 
 ## Architecture

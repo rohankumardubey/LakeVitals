@@ -61,13 +61,13 @@ shared diagnostic disclosure with stable config aliases, typed source errors and
 browser-tested HTML escaping;
 runnable inspection and diagnostic examples; source/check/CLI/contract tests and a
 cross-rule regression matrix; a validated multi-table synthetic POC with
-independently specified evidence and coverage; a tested scan usage guide; CI
-guidance.
+independently specified evidence and coverage; a tested scan usage guide;
+immutable local history and compatibility-aware finding comparison; CI guidance.
 
-Not implemented: scan history, cloud integrations or a UI.
+Not implemented: cloud integrations or a UI.
 
-Next task in contributor pickup order: persist local assessment history and
-compare compatible runs (GitHub issue #17).
+Next task in contributor pickup order: detect nested schema changes between
+compatible complete snapshots (GitHub issue #18).
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -148,7 +148,8 @@ PHASE 4: MVP
 -------------
 Dependency: a usable, validated POC.
 
-[ ] P4.1 Save scan history and compare only compatible versions and policies.
+[x] P4.1 Save scan history and compare only compatible versions and policies
+         (issue #17). See docs/history.md for storage and comparison rules.
 [ ] P4.2 Detect schema changes and format-specific maintenance risks.
 [ ] P4.3 Add per-table policy overrides, discovery and table filters.
 [ ] P4.4 Add the first additional source environment toward the cross-platform

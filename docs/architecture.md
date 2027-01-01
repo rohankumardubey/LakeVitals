@@ -217,8 +217,18 @@ destination validation and report publication. See the [scan decision](decisions
 and [command reference](scan.md). HTML's [rendering decision](decisions/0012-standalone-html-report.md)
 records how it shares report data and keeps the file self-contained.
 
+## Local assessment history
+
+The history store writes an immutable, versioned envelope around the report.
+It shares destination validation and publication with standalone reports.
+The comparison library reads the embedded report without reopening sources
+and compares completed checks under compatible scopes and policies. The CLI
+publishes and reads named entries and presents typed results.
+See the [history guide](history.md) and
+[storage and compatibility decision](decisions/0014-local-assessment-history.md).
+
 ## Future decisions
 
-The scan-history format, second adapter and license will be chosen at their
+The second adapter and license will be chosen at their
 [development-plan](ROADMAP.txt) milestones, with short decision records. A database
 and web server are not POC dependencies.

@@ -92,12 +92,12 @@ impl From<&CheckContext> for ReportContext {
             rule_id: public_label(&value.rule_id),
             rule_version: public_label(&value.rule_version),
             policy_id: public_label(&value.policy.id),
-            policy_revision: policy_revision(&value.policy.revision),
+            policy_revision: public_policy_revision(&value.policy.revision).map(str::to_owned),
         }
     }
 }
 
-fn policy_revision(value: &str) -> Option<String> {
+pub(crate) fn public_policy_revision(value: &str) -> Option<&str> {
     let (version, settings) = value.split_once(';')?;
     let shape: &[&str] = match version {
         "small-files/v1" => &["cutoff", "min-count", "basis", "share", "severity"],
@@ -137,7 +137,7 @@ fn policy_revision(value: &str) -> Option<String> {
             return None;
         }
     }
-    parts.next().is_none().then(|| value.to_owned())
+    parts.next().is_none().then_some(value)
 }
 
 fn decimal(value: &str) -> bool {
@@ -263,7 +263,7 @@ impl Provenance {
                 value,
             ) if value
                 .strip_prefix("Effective policy: ")
-                .and_then(policy_revision)
+                .and_then(public_policy_revision)
                 .is_some() =>
             {
                 Self::EffectivePolicy
@@ -364,7 +364,7 @@ impl From<&Finding> for ReportFinding {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ReportSeverity {
     Info,
