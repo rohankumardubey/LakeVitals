@@ -48,6 +48,8 @@ community project.
 Use small, synthetic datasets with independently known expected results. Include
 healthy controls, threshold boundaries and incomplete metadata for diagnostic
 rules. Put future fixtures under `tests/fixtures/` when they actually exist.
+The [POC validation guide](docs/poc-validation.md) shows how to reproduce and
+inspect a complete scan of the synthetic tables.
 
 Generated reports belong in the ignored `reports/` directory. Credentials and
 private metadata stay outside Git. Reports must explain skipped checks and

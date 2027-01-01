@@ -35,7 +35,7 @@ Source failures carry skipped policy contexts, and a rule failure preserves
 other results. See the [runner decision](decisions/0008-common-diagnostic-runner.md).
 
 `AssessmentSummary::from_run` is the shared source of coverage counts and
-finding order for future CLI and report consumers. It borrows the original
+finding order for the CLI and reports. It borrows the original
 run so evidence, typed profiles and failure reasons remain available.
 See the [summary decision](decisions/0009-assessment-summary.md).
 
@@ -45,7 +45,9 @@ compatibility and redaction. Source aliases are supplied by the caller.
 
 The configured scan command connects config, the local reader, diagnostics and
 publication in JSON, HTML, or both. The standalone HTML report uses the same
-report data. See the [scan reference](scan.md) and [HTML report guide](html-report.md).
+report data. Start with the [scan guide](scan.md) for a working config, report
+path precedence, exit codes, and how to inspect findings and incomplete results.
+See the [HTML report guide](html-report.md) for report navigation.
 The [output disclosure policy](output-disclosure.md) documents the public
 identifiers, source failures, and escaping rules shared by reports and the CLI.
 The [POC validation guide](poc-validation.md) records the independent

@@ -2,7 +2,8 @@
 
 The [sample config](../lakevitals.example.json) selects the synthetic local Delta
 fixture and enables all three diagnostics. Its thresholds illustrate the format.
-Pass the config to [`lakevitals scan`](scan.md) or load it through the Rust API.
+See the [scan guide](scan.md#select-checks-and-destinations) for a runnable
+single-rule config, or load a config through the Rust API.
 
 ```rust
 use lakevitals::config::{ConfigError, ScanConfig};
@@ -63,13 +64,15 @@ has no per-table overrides or implicit rule defaults.
 ### Output preferences
 
 The optional `output` object accepts `json` and `html` filename paths. A missing
-field leaves that destination unspecified. Config validation rejects overlapping
-destinations and paths that lexically overlap a selected table directory.
+field leaves that destination unspecified. Relative paths in `output` use the
+config directory. Config validation rejects overlapping destinations and paths
+that lexically overlap a selected table directory.
 The loader never creates directories or writes reports. The scan command uses
 `output.json` by default, `output.html` with `--format html`, or both configured
-destinations with `--format both`. A single-format scan can use `--output` to
-override its destination. The CLI validates filesystem aliases and overwrite
-behavior before publication.
+destinations with `--format both`. For one format, `--output` can set or override
+its destination using a path relative to the working directory or an absolute
+path. See the [scan options](scan.md#options-and-path-precedence) for directory,
+overwrite, and publication behavior.
 
 ## Library entry points
 
