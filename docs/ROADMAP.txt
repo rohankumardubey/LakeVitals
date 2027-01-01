@@ -61,12 +61,13 @@ shared diagnostic disclosure with stable config aliases, typed source errors and
 browser-tested HTML escaping;
 runnable inspection and diagnostic examples; source/check/CLI/contract tests and a
 cross-rule regression matrix; a validated multi-table synthetic POC with
-independently specified evidence and coverage; CI guidance.
+independently specified evidence and coverage; a tested scan usage guide; CI
+guidance.
 
 Not implemented: scan history, cloud integrations or a UI.
 
-Next task in contributor pickup order: document the scan configuration, report
-paths, exit codes and repeatable POC demo (GitHub issue #16).
+Next task in contributor pickup order: persist local assessment history and
+compare compatible runs (GitHub issue #17).
 
 Source boundary: local Parquet Delta tables, reader version 1 and writer version
 1 or 2. Classic checkpoints and commit tails are validated. Newer protocol
@@ -135,7 +136,8 @@ Dependency: validated source reader and health checks from Phases 1 and 2.
          use shared counts and the same prioritized findings.
 [x] P3.4 Escape source-derived content in HTML and redact secrets in diagnostics
          across the CLI and reports (issue #14).
-[ ] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo.
+[x] P3.5 Document report paths, exit codes and a repeatable synthetic-data demo
+         (issue #16). See docs/scan.md for the tested usage guide.
 [x] P3.6 Validate an end-to-end report against independently known fixture results
          (issue #15). See docs/poc-validation.md for the acceptance evidence.
 
